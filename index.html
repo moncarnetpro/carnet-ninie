@@ -23,7 +23,7 @@ header small{display:block;font-family:'Dancing Script',cursive;font-size:17px;c
 .hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:700}
 main{padding:14px 14px 120px;max-width:720px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;background:none;border:0;padding:8px 0 7px;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button{flex:1;min-width:0;background:none;border:0;padding:8px 0 7px;font-size:9.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 nav button .i{font-size:19px;filter:grayscale(1);opacity:.55}
 nav button.on{color:var(--p);font-weight:700}
 nav button.on .i{filter:none;opacity:1}
@@ -88,6 +88,16 @@ input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;
 #toast button{background:none;border:0;color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
 .login{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#D9B99B,#8A5A3B);display:flex;align-items:center;justify-content:center;padding:20px}
 .login .box{background:var(--cream);border-radius:18px;padding:22px;width:100%;max-width:380px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:2px 0}
+.cd{aspect-ratio:1;border-radius:10px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;padding:0;color:var(--ink);font-weight:600}
+.cd.out{visibility:hidden}.cd.tod{border:2px solid var(--gold)}.cd.sel{background:var(--p);color:#fff;border-color:var(--p)}
+.dots{display:flex;gap:2px;height:6px;margin-top:3px}.dot{width:6px;height:6px;border-radius:50%}
+.d-at{background:var(--gold)}.d-rdv{background:var(--p)}.d-rel{background:#C9A383}.cd.sel .dot{box-shadow:0 0 0 1.5px #fff}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mhead b{font-size:17px;text-transform:capitalize}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stat{background:#F8F2EA;border-radius:10px;padding:9px 6px;text-align:center}.stat b{display:block;font-size:16px;color:var(--p)}.stat span{font-size:11px;color:var(--muted)}
+.prev{font-size:12px;border-collapse:collapse;width:100%}.prev td,.prev th{border:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
 .big{font-family:'Dancing Script',cursive;font-size:34px;font-weight:700;color:var(--p);text-align:center}
 .card h2{font-family:inherit}
 .card{background-image:linear-gradient(#fff,#fff)}
@@ -137,7 +147,7 @@ const FIREBASE_CONFIG = {
   appId: "1:618697173843:web:356cc27d536379fa4f8fa6"
 };
 
-const COLS=['contacts','relances','ateliers','equipe','ventes'];
+const COLS=['contacts','relances','ateliers','equipe','ventes','rdv'];
 const LS_KEY='carnetNinie_v1';
 const TYPES=['Cliente','Hôtesse','Future hôtesse','Prospect','Recrue potentielle'];
 const MOTIFS=['Suivi après atelier',"Proposition d'atelier",'Remerciement hôtesse','Livraison','Paiement','Nouveautés / catalogue','Anniversaire','Point équipe','Recrutement','Autre'];
@@ -154,9 +164,11 @@ const DEFAULT_SETTINGS={id:'main',prenom:'',modeles:[
  {nom:'Point équipe',texte:"Coucou {prenom} ! Comment ça se passe pour toi en ce moment ? On se fait un petit point cette semaine ?"}
 ]};
 
-let S={contacts:[],relances:[],ateliers:[],equipe:[],ventes:[],settings:clone(DEFAULT_SETTINGS)};
+let S={contacts:[],relances:[],ateliers:[],equipe:[],ventes:[],rdv:[],settings:clone(DEFAULT_SETTINGS)};
 let mode='local',fb=null,user=null,unsubs=[];
-let view='accueil',relTab='todo',atTab='avenir',cType='Toutes',cSearch='',vMonth=null;
+let view='accueil',relTab='todo',atTab='avenir',cType='Toutes',cSearch='',vMonth=null,agMonth=null,agDay=null,atMonth=null,_imp=null;
+const RTYPES=['Prise de date atelier','Rendez-vous cliente','Livraison','Réunion / formation','Point équipe','Perso','Autre'];
+const RESSENTI=['','😍 Super','🙂 Bien','😐 Moyen','😕 Décevant'];
 let stack=[],drawnTop=null,_form=null,_msg=null;
 
 /* ---------- utilitaires ---------- */
@@ -289,7 +301,7 @@ function editContact(id,preset){
     {k:'anniversaire',l:'Anniversaire',t:'date'},{k:'source',l:"Comment je l'ai connue",ph:'Atelier chez…, bouche-à-oreille…'},
     {k:'notes',l:'Notes',t:'textarea',ph:'Goûts, produits déjà achetés, envies…'}],
     onSave:v=>{const o=put('contacts',{...c,...v});if(!id)showContact(o.id)},
-    onDelete:id?()=>{S.relances.filter(r=>r.refId===id).forEach(r=>del('relances',r.id));del('contacts',id);closeSheet()}:null});
+    onDelete:id?()=>{S.relances.filter(r=>r.refId===id).forEach(r=>del('relances',r.id));S.rdv.filter(r=>r.refId===id).forEach(r=>del('rdv',r.id));del('contacts',id);closeSheet()}:null});
 }
 function editEquipe(id){
   const e=id?S.equipe.find(x=>x.id===id):{statut:'Démarrage',dateEntree:today()};
@@ -320,25 +332,43 @@ function editAtelier(id,preset){
     {k:'hotesseId',l:'Hôtesse',t:'select',o:contactOptions},{k:'newH',l:'… ou nouvelle hôtesse (prénom nom)'},
     {k:'lieu',l:'Lieu'},{k:'theme',l:'Thème',ph:'Ex. desserts de fêtes, cuisine du quotidien…'},
     {k:'invites',l:"Nombre d'invitées",t:'number'},{k:'statut',l:'Statut',t:'select',o:ASTAT},
-    {k:'cadeauHotesse',l:'Cadeau hôtesse'},{k:'notes',l:'Notes',t:'textarea'}],
+    {k:'cadeauHotesse',l:'Cadeau hôtesse'},{k:'origineId',l:'Date décrochée lors de l\'atelier…',t:'select',o:()=>atelierOptions().filter(o=>o.v!==id)},{k:'notes',l:'Notes',t:'textarea'}],
     onSave:v=>{ensureContact(v,'hotesseId','newH','Hôtesse');const o=put('ateliers',{...a,...v});if(!id)showAtelier(o.id)},
     onDelete:id?()=>{del('ateliers',id);closeSheet()}:null});
 }
 function atelierDone(id){
-  const a=S.ateliers.find(x=>x.id===id);
-  openForm({title:"Bilan de l'atelier",values:a,fields:[
+  const a=S.ateliers.find(x=>x.id===id),first=a.statut!=='Réalisé';
+  const fields=[
     {k:'presents',l:'Nombre de présentes',t:'number'},
     {k:'ca',l:'CA total (si tu ne saisis pas les commandes une par une)',t:'number'},
+    {k:'nbCommandes',l:'Nombre de commandes (idem)',t:'number'},
+    {k:'cascade',l:'Dates décrochées (si non créées dans l\'appli)',t:'number'},
+    {k:'recrues',l:'Recrues potentielles repérées',t:'number'},
     {k:'cadeauHotesse',l:'Cadeau hôtesse'},
-    {k:'notes',l:'Notes',t:'textarea',ph:'Futures hôtesses repérées, recrues potentielles…'},
-    {k:'auto',l:'Relances automatiques',t:'select',o:[{v:'1',l:'Oui : remerciement hôtesse (J+1) + suivi (J+7)'},{v:'0',l:'Non merci'}]}],
+    {k:'ressenti',l:'Ressenti',t:'select',o:RESSENTI.map(x=>({v:x,l:x||'—'}))},
+    {k:'notes',l:'Notes',t:'textarea',ph:'Futures hôtesses repérées, produits qui ont plu…'}];
+  if(first)fields.push({k:'auto',l:'Relances automatiques',t:'select',o:[{v:'1',l:'Oui : remerciement hôtesse (J+1) + suivi (J+7)'},{v:'0',l:'Non merci'}]});
+  openForm({title:"Bilan de l'atelier",values:a,fields,
     onSave:v=>{const auto=v.auto==='1';delete v.auto;put('ateliers',{...a,...v,statut:'Réalisé'});
       if(auto&&a.hotesseId){
         put('relances',{cible:'contact',refId:a.hotesseId,date:addDays(today(),1),motif:'Remerciement hôtesse',canal:'SMS',statut:'a_faire'});
         put('relances',{cible:'contact',refId:a.hotesseId,date:addDays(today(),7),motif:'Suivi après atelier',canal:'Appel',statut:'a_faire',note:"Clôture de l'atelier, cadeaux hôtesse, dates en cascade"});
-        toast('Atelier clôturé · 2 relances créées');
-      }else toast('Atelier clôturé ✓')}});
+        toast('Bilan enregistré · 2 relances créées');
+      }else toast('Bilan enregistré ✓')}});
 }
+function bilan(a){const vs=S.ventes.filter(v=>v.atelierId===a.id),ca=vs.length?vs.reduce((t,v)=>t+(+v.montant||0),0):(+a.ca||0),nb=vs.length||(+a.nbCommandes||0),pres=+a.presents||0;
+  const linked=S.ateliers.filter(x=>x.origineId===a.id).length;
+  return{ca,nb,pres,panier:nb?ca/nb:0,parPres:pres?ca/pres:0,casc:linked||(+a.cascade||0),recrues:+a.recrues||0}}
+function bilanText(a){const h=S.contacts.find(c=>c.id===a.hotesseId),b=bilan(a);
+  return `Bilan de l'atelier du ${fmtLong(a.date)}${h?' chez '+personName(h):''}${a.theme?' ('+a.theme+')':''}\nPrésentes : ${b.pres||'—'}\nCA : ${eur(b.ca)}\nCommandes : ${b.nb}${b.nb?' (panier moyen '+eur(b.panier)+')':''}\nDates décrochées : ${b.casc}\nRecrues potentielles : ${b.recrues}${a.cadeauHotesse?'\nCadeau hôtesse : '+a.cadeauHotesse:''}${a.ressenti?'\nRessenti : '+a.ressenti:''}`}
+function shareBilan(id){const a=S.ateliers.find(x=>x.id===id),t=bilanText(a);
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Bilan copié ✓'),()=>toast('Copie impossible'))}
+function gcal(title,date,heure,dur,lieu,details){const d=date.replace(/-/g,'');let dates;
+  if(heure){const[H,M]=heure.split(':').map(Number),st=new Date(date+'T'+heure+':00'),en=new Date(st.getTime()+dur*60000),f=x=>toStr(x).replace(/-/g,'')+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';dates=f(st)+'/'+f(en)}
+  else dates=d+'/'+addDays(date,1).replace(/-/g,'');
+  window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+dates+(lieu?'&location='+encodeURIComponent(lieu):'')+(details?'&details='+encodeURIComponent(details):''),'_blank')}
+function gcalAtelier(id){const a=S.ateliers.find(x=>x.id===id),h=S.contacts.find(c=>c.id===a.hotesseId);gcal('Atelier'+(h?' chez '+personName(h):''),a.date,a.heure,150,a.lieu,a.theme||'')}
+function gcalRdv(id){const r=S.rdv.find(x=>x.id===id),p=r.refId?target(r):null;gcal((r.titre||r.type)+(p?' – '+personName(p):''),r.date,r.heure,60,r.lieu,r.notes||'')}
 function editVente(id,preset){
   const v0=id?S.ventes.find(x=>x.id===id):Object.assign({date:today(),statut:'Commandée'},preset);
   const fields=[{k:'date',l:'Date',t:'date',req:1},{k:'contactId',l:'Cliente',t:'select',o:contactOptions},{k:'newC',l:'… ou nouvelle cliente (prénom nom)'},
@@ -417,13 +447,111 @@ function showEquipe(id){openSheet(()=>{
 },true)}
 function showAtelier(id){openSheet(()=>{
   const a=S.ateliers.find(x=>x.id===id);if(!a)return gone();
-  const h=S.contacts.find(c=>c.id===a.hotesseId),vs=S.ventes.filter(v=>v.atelierId===id).sort(byDateDesc);
+  const h=S.contacts.find(c=>c.id===a.hotesseId),vs=S.ventes.filter(v=>v.atelierId===id).sort(byDateDesc),done=a.statut==='Réalisé';
+  const orig=a.origineId?S.ateliers.find(x=>x.id===a.origineId):null,kids=S.ateliers.filter(x=>x.origineId===id).sort(byDate);
+  let bl='';
+  if(done){const b=bilan(a);bl=`<div class="card"><h2>📊 Bilan <button class="link" onclick="atelierDone('${id}')">Modifier</button></h2>
+  <div class="stats"><div class="stat"><b>${eur(b.ca)}</b><span>CA</span></div><div class="stat"><b>${b.pres||'—'}</b><span>présentes</span></div><div class="stat"><b>${b.nb}</b><span>commandes</span></div>
+  <div class="stat"><b>${eur(b.panier)}</b><span>panier moyen</span></div><div class="stat"><b>${b.pres?eur(b.parPres):'—'}</b><span>CA / présente</span></div><div class="stat"><b>${b.casc}</b><span>dates décrochées</span></div></div>
+  ${b.recrues?`<p class="note" style="margin:0 0 4px">🤝 ${b.recrues} recrue(s) potentielle(s)</p>`:''}${a.ressenti?`<p class="note" style="margin:0 0 4px">Ressenti : ${esc(a.ressenti)}</p>`:''}
+  <button class="btn sm full" style="margin:6px 0 0" onclick="shareBilan('${id}')">📤 Partager / copier le bilan</button></div>`}
   return head('Atelier du '+fmtD(a.date),`editAtelier('${id}')`)+
-  (a.statut==='Prévu'||a.statut==='Reporté'?`<button class="btn gold full" style="margin-bottom:12px" onclick="atelierDone('${id}')">✓ Atelier réalisé</button>`:'')+
-  `<div class="card info">${h?`<div onclick="showContact('${h.id}')" style="cursor:pointer"><span>Hôtesse</span><b style="color:var(--p)">${esc(personName(h))} ›</b></div>`:''}${infoLine('Heure',a.heure)}${infoLine('Lieu',a.lieu)}${infoLine('Thème',a.theme)}${infoLine('Statut',a.statut)}${infoLine('Invitées',a.invites)}${infoLine('Présentes',a.presents)}${a.statut==='Réalisé'?infoLine("CA de l'atelier",eur(atelierCA(a))):''}${infoLine('Cadeau hôtesse',a.cadeauHotesse)}${infoLine('Notes',a.notes)}</div>
-  <div class="row" style="margin-bottom:12px">${h?`<button class="btn sm" onclick="editRelance(null,{cible:'contact',refId:'${h.id}',motif:'Remerciement hôtesse'})">🔔 Relancer l'hôtesse</button>`:''}<button class="btn sm" onclick="editAtelier('${id}')">✏️ Modifier</button></div>
+  (!done&&a.statut!=='Annulé'?`<button class="btn gold full" style="margin-bottom:12px" onclick="atelierDone('${id}')">✓ Atelier réalisé : faire le bilan</button>`:'')+bl+
+  `<div class="card info">${h?`<div onclick="showContact('${h.id}')" style="cursor:pointer"><span>Hôtesse</span><b style="color:var(--p)">${esc(personName(h))} ›</b></div>`:''}${infoLine('Heure',a.heure)}${infoLine('Lieu',a.lieu)}${infoLine('Thème',a.theme)}${infoLine('Statut',a.statut)}${infoLine('Invitées',a.invites)}${infoLine('Cadeau hôtesse',a.cadeauHotesse)}${orig?`<div onclick="showAtelier('${orig.id}')" style="cursor:pointer"><span>Date décrochée lors de</span><b style="color:var(--p)">l'atelier du ${fmtD(orig.date)} ›</b></div>`:''}${infoLine('Notes',a.notes)}</div>
+  <div class="row" style="margin-bottom:8px">${h?`<button class="btn sm" onclick="editRelance(null,{cible:'contact',refId:'${h.id}',motif:'Remerciement hôtesse'})">🔔 Relancer l'hôtesse</button>`:''}${!done?`<button class="btn sm" onclick="gcalAtelier('${id}')">📅 Google Agenda</button>`:''}</div>
+  <div class="row" style="margin-bottom:12px"><button class="btn sm" onclick="editAtelier(null,{origineId:'${id}'})">➕ Date décrochée</button><button class="btn sm" onclick="editContact(null,{type:'Future hôtesse',source:'Atelier du ${fmtD(a.date)}${h?' chez '+esc(personName(h).replace(/'/g,'’')):''}'})">👤 Future hôtesse</button></div>
+  ${kids.length?`<div class="card"><h2>Dates décrochées (${kids.length})</h2>${kids.map(atItem).join('')}</div>`:''}
   <div class="card"><h2>Commandes de l'atelier <button class="link" onclick="editVente(null,{atelierId:'${id}',date:'${a.date}'})">+ Commande</button></h2>${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucune commande saisie</div>'}</div>`;
 },true)}
+
+/* ---------- agenda ---------- */
+function editRdv(id,preset){
+  const r=id?S.rdv.find(x=>x.id===id):Object.assign({date:agDay||today(),type:RTYPES[0]},preset);
+  const who=r.refId?(r.cible==='equipe'?'e:':'c:')+r.refId:'';
+  openForm({title:id?'Modifier le rendez-vous':'Nouveau rendez-vous',values:{...r,who},fields:[
+    {k:'date',l:'Date',t:'date',req:1},{k:'heure',l:'Heure',t:'time'},{k:'type',l:'Type',t:'select',o:RTYPES},
+    {k:'titre',l:'Titre',ph:'Ex. Appeler Julie pour fixer sa date'},
+    {k:'who',l:'Avec qui ?',t:'select',o:()=>[{v:'',l:'— Personne —'}].concat(whoOptions().slice(1))},
+    {k:'lieu',l:'Lieu'},{k:'notes',l:'Notes',t:'textarea'}],
+    onSave:v=>{const o={...r,...v};if(v.who){const[p,rid]=v.who.split(':');o.cible=p==='e'?'equipe':'contact';o.refId=rid}else{delete o.cible;delete o.refId}delete o.who;put('rdv',o)},
+    onDelete:id?()=>del('rdv',id):null});
+}
+function rdvItem(r){const p=r.refId?target(r):null,tel=p&&p.tel?p.tel.replace(/\s/g,''):'';
+  return `<div class="item"><div class="it-main" onclick="editRdv('${r.id}')"><div class="it-t">${r.heure?esc(r.heure)+' · ':''}${esc(r.titre||r.type)} <span class="tag">RDV</span></div><div class="it-s">${esc(r.type)}${p?' · '+esc(personName(p)):''}${r.lieu?' · '+esc(r.lieu):''}</div>${r.notes?`<div class="it-n">${esc(r.notes)}</div>`:''}</div><div class="it-act">${tel?`<a class="ib" href="tel:${esc(tel)}" aria-label="Appeler">📞</a>`:''}<button class="ib" onclick="gcalRdv('${r.id}')" aria-label="Google Agenda">📅</button></div></div>`}
+function dayEvents(d){return{at:S.ateliers.filter(a=>a.date===d&&a.statut!=='Annulé').sort((x,y)=>(x.heure||'').localeCompare(y.heure||'')),
+  rdv:S.rdv.filter(r=>r.date===d).sort((x,y)=>(x.heure||'').localeCompare(y.heure||'')),rel:S.relances.filter(r=>r.date===d&&r.statut!=='fait'&&target(r))}}
+function agMove(n){const[y,m]=agMonth.split('-').map(Number),d=new Date(y,m-1+n,1);agMonth=toStr(d).slice(0,7);render()}
+function vAgenda(){
+  if(!agDay)agDay=today();if(!agMonth)agMonth=month(agDay);
+  const[y,m]=agMonth.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=(first.getDay()+6)%7,t=today();
+  let g=['L','M','M','J','V','S','D'].map(x=>`<div class="wd">${x}</div>`).join('')+'<div class="cd out"></div>'.repeat(lead);
+  for(let i=1;i<=days;i++){const d=agMonth+'-'+pad(i),e=dayEvents(d);
+    g+=`<button class="cd ${d===t?'tod':''} ${d===agDay?'sel':''}" onclick="agDay='${d}';render()" aria-label="${fmtLong(d)}">${i}<span class="dots">${e.at.length?'<i class="dot d-at"></i>':''}${e.rdv.length?'<i class="dot d-rdv"></i>':''}${e.rel.length?'<i class="dot d-rel"></i>':''}</span></button>`}
+  const e=dayEvents(agDay),n=e.at.length+e.rdv.length+e.rel.length;
+  return `<div class="card"><div class="mhead"><button class="ib" onclick="agMove(-1)" aria-label="Mois précédent">‹</button><b>${first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</b><button class="ib" onclick="agMove(1)" aria-label="Mois suivant">›</button></div>
+  <div class="cal">${g}</div>
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--muted)"><span><i class="dot d-at" style="display:inline-block"></i> Atelier</span><span><i class="dot d-rdv" style="display:inline-block"></i> Rendez-vous</span><span><i class="dot d-rel" style="display:inline-block"></i> Relance</span>${agMonth!==month(t)||agDay!==t?`<button class="link" onclick="agDay=today();agMonth=month(agDay);render()">Aujourd'hui</button>`:''}</div></div>
+  <div class="grp" style="text-transform:none;font-size:14px;color:var(--ink)">${new Date(agDay+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="editRdv(null,{date:agDay})">+ Rendez-vous</button><button class="btn sm" onclick="editAtelier(null,{date:agDay})">+ Atelier</button></div>
+  <div class="card">${n?e.at.map(atItem).join('')+e.rdv.map(rdvItem).join('')+e.rel.map(relItem).join(''):'<div class="empty">Rien de prévu ce jour-là</div>'}</div>`;
+}
+
+/* ---------- import Excel / CSV ---------- */
+function importSheet(){openSheet(()=>head('Importer des contacts')+`<div class="card"><p style="font-size:14px;line-height:1.5;margin-bottom:10px">Choisis un fichier <b>Excel (.xlsx)</b> ou <b>CSV</b> avec une ligne de titres : Prénom, Nom, Téléphone, E-mail, Adresse, Anniversaire, Type, Notes… L'appli reconnaît les colonnes toute seule.</p>
+  <button class="btn primary full" onclick="document.getElementById('xlFile').click()">📂 Choisir le fichier</button><button class="btn sm full" onclick="modeleCSV()">⬇️ Télécharger un modèle à remplir</button>
+  <input type="file" id="xlFile" accept=".xlsx,.xls,.csv,.ods" style="display:none" onchange="readXL(this)"></div>`)}
+function modeleCSV(){download('modele-contacts.csv','\ufeffPrénom;Nom;Téléphone;E-mail;Adresse;Anniversaire;Type;Notes\r\nMarie;Dupont;06 12 34 56 78;marie@exemple.fr;Meaux;15/03/1985;Cliente;Aime les desserts\r\n','text/csv;charset=utf-8')}
+async function readXL(input){const f=input.files[0];input.value='';if(!f)return;toast('Lecture du fichier…');
+  try{if(!window.XLSX)await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:false}),ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}).map(r=>r.map(c=>String(c??'').trim()));
+    parseImport(rows)}catch(e){toast('Fichier illisible : vérifie le format (xlsx ou csv)')}}
+function colField(h){const n=norm(h).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  if(/prenom|first ?name/.test(n))return'prenom';
+  if(/nom complet|nom et prenom|nom prenom|^client|^contact|^name$|full ?name/.test(n))return'full';
+  if(/^nom|last ?name|famille/.test(n))return'nom';
+  if(/tel|portable|mobile|phone|gsm|numero/.test(n))return'tel';
+  if(/mail|courriel/.test(n))return'email';
+  if(/anniv|naissance|birth/.test(n))return'anniversaire';
+  if(/adresse|ville|code postal|^cp$|address|city|commune/.test(n))return'adresse';
+  if(/^type|statut|categorie|profil/.test(n))return'type';
+  if(/source|origine|connu/.test(n))return'source';
+  if(/note|remarque|commentaire|info|observation/.test(n))return'notes';
+  return null}
+function toISO(v){if(!v)return'';if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);
+  const m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?$/);if(!m)return'';let[,d,mo,y]=m;y=y?(y.length===2?(+y>30?'19':'20')+y:y):'2000';
+  if(+mo>12&&+d<=12)[d,mo]=[mo,d];if(+mo<1||+mo>12||+d<1||+d>31)return'';return y+'-'+pad(+mo)+'-'+pad(+d)}
+function fixTel(t){let d=String(t||'').replace(/[^\d+]/g,'');if(/^[1-79]\d{8}$/.test(d))d='0'+d;if(/^0\d{9}$/.test(d))return d.replace(/(\d{2})(?=\d)/g,'$1 ').trim();return String(t||'').trim()}
+function mapType(v){const n=norm(v);if(!n)return'';if(n.includes('futur'))return'Future hôtesse';if(n.includes('hot'))return'Hôtesse';if(n.includes('prospect'))return'Prospect';if(n.includes('recru'))return'Recrue potentielle';if(n.includes('client'))return'Cliente';return''}
+function parseImport(rows){
+  const hi=rows.findIndex(r=>r.filter(Boolean).length>=2);if(hi<0){toast('Aucune donnée trouvée');return}
+  const hdr=rows[hi],map=hdr.map(colField);
+  if(!map.some(x=>x==='prenom'||x==='nom'||x==='full')){toast('Colonne Nom ou Prénom introuvable');return}
+  const known=new Set(S.contacts.map(c=>norm(personName(c)))),knownTel=new Set(S.contacts.map(c=>(c.tel||'').replace(/\D/g,'')).filter(x=>x.length>=9));
+  const items=[];
+  rows.slice(hi+1).forEach(r=>{if(!r.some(Boolean))return;const c={},extra=[];
+    r.forEach((v,i)=>{if(!v)return;const k=map[i];
+      if(k==='full'){const p=v.split(/\s+/);if(!c.prenom){c.prenom=p.shift();c.nom=p.join(' ')}}
+      else if(k==='adresse'||k==='notes')c[k]=(c[k]?c[k]+(k==='adresse'?' ':' · '):'')+v;
+      else if(k==='anniversaire'){const d=toISO(v);if(d)c.anniversaire=d;else extra.push(hdr[i]+' : '+v)}
+      else if(k==='type')c.type=mapType(v);
+      else if(k==='tel')c.tel=fixTel(v);
+      else if(k)c[k]=v;else if(hdr[i])extra.push(hdr[i]+' : '+v)});
+    if(!c.prenom&&c.nom){c.prenom=c.nom;c.nom=''}if(!c.prenom)return;
+    if(extra.length)c.notes=(c.notes?c.notes+'\n':'')+extra.join('\n');
+    const dn=norm(personName(c)),dt=(c.tel||'').replace(/\D/g,'');c._dup=known.has(dn)||(dt.length>=9&&knownTel.has(dt));items.push(c)});
+  if(!items.length){toast('Aucun contact trouvé dans le fichier');return}
+  _imp={items,hdr,map};closeSheet();showImport()}
+function showImport(){const{items,hdr,map}=_imp,dups=items.filter(c=>c._dup).length,lab={prenom:'Prénom',nom:'Nom',full:'Nom complet',tel:'Téléphone',email:'E-mail',adresse:'Adresse',anniversaire:'Anniversaire',type:'Type',source:'Connue par',notes:'Notes'};
+  openSheet(()=>head('Vérifier l\'import')+`<div class="card"><p style="font-size:15px;margin-bottom:8px"><b>${items.length}</b> contact(s) trouvé(s)${dups?` dont <b>${dups}</b> déjà dans l'appli`:''}.</p>
+  <p class="note" style="margin:0 0 8px">Colonnes reconnues : ${hdr.map((h,i)=>h?`${esc(h)} → <b>${map[i]?lab[map[i]]:'ajoutée aux notes'}</b>`:'').filter(Boolean).join(' · ')}</p>
+  <div style="overflow-x:auto;margin-bottom:10px"><table class="prev"><tr><th>Prénom</th><th>Nom</th><th>Téléphone</th><th>Type</th></tr>${items.slice(0,5).map(c=>`<tr><td>${esc(c.prenom)}</td><td>${esc(c.nom||'')}</td><td>${esc(c.tel||'')}</td><td>${esc(c.type||'—')}</td></tr>`).join('')}</table>${items.length>5?`<p class="note" style="margin:4px 0 0">… et ${items.length-5} autre(s)</p>`:''}</div>
+  <label>Type pour ceux qui n'en ont pas<select id="impType">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+  ${dups?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="impSkip" checked style="width:auto;margin:0"> Ignorer les ${dups} contact(s) déjà présents</label>`:''}
+  <button class="btn primary full" onclick="doImport()">Importer</button></div>`)}
+function doImport(){const def=document.getElementById('impType').value,skip=document.getElementById('impSkip')?document.getElementById('impSkip').checked:false;let n=0;
+  _imp.items.forEach(c=>{if(skip&&c._dup)return;const o={...c,type:c.type||def};delete o._dup;Object.keys(o).forEach(k=>{if(o[k]==='')delete o[k]});store('contacts',o);n++});
+  if(mode!=='cloud')saveLocal();_imp=null;closeAll();cType='Toutes';go('contacts');toast(n+' contact(s) importé(s) ✓')}
 
 /* ---------- écrans ---------- */
 function atGlobalCA(m){return S.ateliers.filter(a=>a.statut==='Réalisé'&&month(a.date)===m&&!S.ventes.some(v=>v.atelierId===a.id)).reduce((s,a)=>s+(+a.ca||0),0)}
@@ -437,6 +565,7 @@ function vAccueil(){
   const toClose=S.ateliers.filter(a=>a.date<t&&a.statut==='Prévu');
   let h=`<div class="hello">${new Date().getHours()<18?'Bonjour':'Bonsoir'}${S.settings.prenom?' '+esc(S.settings.prenom):''} 👋<small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small></div>
   <div class="tiles"><div class="tile ${late.length?'alert':''}" onclick="relTab='todo';go('relances')"><b>${late.length}</b><span>relance(s) en retard</span></div><div class="tile" onclick="relTab='todo';go('relances')"><b>${now.length}</b><span>à faire aujourd'hui</span></div><div class="tile" onclick="atTab='avenir';go('ateliers')"><b>${atM}</b><span>atelier(s) ce mois-ci</span></div><div class="tile" onclick="go('ventes')"><b>${eur(caMonth(m))}</b><span>CA du mois</span></div></div>`;
+  const ev=dayEvents(t);if(ev.at.length||ev.rdv.length)h+=`<div class="card"><h2>📅 Au programme aujourd'hui <button class="link" onclick="agDay=today();agMonth=null;go('agenda')">Agenda</button></h2>${ev.at.map(atItem).join('')}${ev.rdv.map(rdvItem).join('')}</div>`;
   const list=[...late,...now];
   h+=`<div class="card"><h2>À faire aujourd'hui <button class="link" onclick="editRelance()">+ Relance</button></h2>${list.length?list.slice(0,8).map(relItem).join('')+(list.length>8?`<button class="link" onclick="go('relances')">Voir les ${list.length} relances →</button>`:''):'<div class="empty">Rien d\'urgent aujourd\'hui ✨</div>'}</div>`;
   if(toClose.length)h+=`<div class="card"><h2>🧾 Ateliers à clôturer</h2>${toClose.sort(byDate).map(atItem).join('')}</div>`;
@@ -466,12 +595,16 @@ function contactList(){
   return `<div class="card">${l.map(c=>{const nx=nextRel(c.id);return `<div class="item" onclick="showContact('${c.id}')"><div class="it-main"><div class="it-t">${esc(personName(c))} ${c.type?`<span class="tag">${esc(c.type)}</span>`:''}</div><div class="it-s">${esc(c.tel||c.adresse||'')}${nx?` · <span style="color:${nx.date<t?'var(--late)':'var(--p)'}">🔔 ${fmtD(nx.date)}</span>`:''}</div></div>›</div>`}).join('')}</div><div class="note" style="text-align:center">${l.length} fiche(s)</div>`;
 }
 function vContacts(){
-  return `<input class="search" type="search" placeholder="🔍 Rechercher un nom, un numéro…" value="${esc(cSearch)}" oninput="cSearch=this.value;document.getElementById('cList').innerHTML=contactList()"><div class="chips">${['Toutes',...TYPES].map(tp=>`<button class="chip ${cType===tp?'on':''}" onclick="cType='${tp}';render()">${tp}</button>`).join('')}</div><div id="cList">${contactList()}</div>`;
+  return `<input class="search" type="search" placeholder="🔍 Rechercher un nom, un numéro…" value="${esc(cSearch)}" oninput="cSearch=this.value;document.getElementById('cList').innerHTML=contactList()"><div class="chips">${['Toutes',...TYPES].map(tp=>`<button class="chip ${cType===tp?'on':''}" onclick="cType='${tp}';render()">${tp}</button>`).join('')}</div><div id="cList">${contactList()}</div><button class="btn sm full" style="margin-top:4px" onclick="importSheet()">📥 Importer des contacts depuis Excel</button>`;
 }
 function vAteliers(){
-  const t=today(),m=month(t),done=S.ateliers.filter(a=>a.statut==='Réalisé'&&month(a.date)===m);
-  const caA=done.reduce((s,a)=>s+atelierCA(a),0);
-  let h=`<div class="tiles"><div class="tile"><b>${done.length}</b><span>atelier(s) réalisé(s) ce mois</span></div><div class="tile"><b>${eur(done.length?caA/done.length:0)}</b><span>CA moyen par atelier</span></div></div>
+  if(!atMonth)atMonth=month(today());
+  const done=S.ateliers.filter(a=>a.statut==='Réalisé'&&month(a.date)===atMonth),bs=done.map(bilan);
+  const ca=bs.reduce((t,b)=>t+b.ca,0),nb=bs.reduce((t,b)=>t+b.nb,0),pres=bs.reduce((t,b)=>t+b.pres,0),casc=bs.reduce((t,b)=>t+b.casc,0),rec=bs.reduce((t,b)=>t+b.recrues,0);
+  let h=`<div class="card"><h2>📊 Bilan du mois <input type="month" value="${atMonth}" onchange="atMonth=this.value||month(today());render()" style="width:auto;margin:0;padding:6px 8px;font-size:14px"></h2>
+  <div class="stats"><div class="stat"><b>${done.length}</b><span>atelier(s)</span></div><div class="stat"><b>${eur(ca)}</b><span>CA total</span></div><div class="stat"><b>${eur(done.length?ca/done.length:0)}</b><span>CA / atelier</span></div>
+  <div class="stat"><b>${eur(nb?ca/nb:0)}</b><span>panier moyen</span></div><div class="stat"><b>${casc}</b><span>dates décrochées</span></div><div class="stat"><b>${rec}</b><span>recrues pot.</span></div></div>
+  ${pres?`<p class="note" style="margin:0">${pres} présente(s) au total · ${eur(ca/pres)} par présente</p>`:''}</div>
   <div class="chips"><button class="chip ${atTab==='avenir'?'on':''}" onclick="atTab='avenir';render()">À venir</button><button class="chip ${atTab==='passes'?'on':''}" onclick="atTab='passes';render()">Réalisés & annulés</button></div>`;
   const l=atTab==='avenir'?S.ateliers.filter(a=>a.statut==='Prévu'||a.statut==='Reporté').sort(byDate):S.ateliers.filter(a=>a.statut==='Réalisé'||a.statut==='Annulé').sort(byDateDesc);
   return h+(l.length?`<div class="card">${l.map(atItem).join('')}</div>`:`<div class="empty">${atTab==='avenir'?'Aucun atelier prévu.<br>Touche <b>+</b> pour en planifier un.':'Aucun atelier passé'}</div>`);
@@ -493,7 +626,7 @@ function vVentes(){
   <div class="card">${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucune vente ce mois-ci</div>'}</div>${vs.length?'<p class="note" style="text-align:center">Touche une vente pour la modifier</p>':''}`;
 }
 
-const VIEWS={accueil:['Accueil','🏠',vAccueil],relances:['Relances','🔔',vRelances],contacts:['Clientes','👥',vContacts],ateliers:['Ateliers','🧁',vAteliers],equipe:['Équipe','🤝',vEquipe],ventes:['Ventes','💶',vVentes]};
+const VIEWS={accueil:['Accueil','🏠',vAccueil],agenda:['Agenda','📅',vAgenda],relances:['Relances','🔔',vRelances],contacts:['Clientes','👥',vContacts],ateliers:['Ateliers','🧁',vAteliers],equipe:['Équipe','🤝',vEquipe],ventes:['Ventes','💶',vVentes]};
 function go(v){view=v;window.scrollTo(0,0);render()}
 function render(){
   const t=today(),n=S.relances.filter(r=>r.statut!=='fait'&&r.date<=t&&target(r)).length;
@@ -502,14 +635,14 @@ function render(){
   document.getElementById('main').innerHTML=VIEWS[view][2]();
   const top=stack[stack.length-1];if(top&&top.refresh)draw();
 }
-function fabAction(){({accueil:quickAdd,relances:()=>editRelance(),contacts:()=>editContact(),ateliers:()=>editAtelier(),equipe:()=>editEquipe(),ventes:()=>editVente()})[view]()}
-function quickAdd(){openSheet(()=>head('Ajouter')+[['🔔','Une relance','editRelance()'],['👤','Une cliente / hôtesse','editContact()'],['🧁','Un atelier','editAtelier()'],['💶','Une vente','editVente()'],['🤝','Une équipière','editEquipe()']].map(([i,l,f])=>`<button class="btn full" style="text-align:left" onclick="closeSheet();${f}">${i}&nbsp; ${l}</button>`).join(''))}
+function fabAction(){({accueil:quickAdd,agenda:()=>openSheet(()=>head('Ajouter le '+fmtD(agDay||today()))+`<button class="btn full" style="text-align:left" onclick="closeSheet();editRdv(null,{date:agDay||today()})">🗓️&nbsp; Un rendez-vous</button><button class="btn full" style="text-align:left" onclick="closeSheet();editAtelier(null,{date:agDay||today()})">🧁&nbsp; Un atelier</button><button class="btn full" style="text-align:left" onclick="closeSheet();editRelance(null,{date:agDay||today()})">🔔&nbsp; Une relance</button>`),relances:()=>editRelance(),contacts:()=>editContact(),ateliers:()=>editAtelier(),equipe:()=>editEquipe(),ventes:()=>editVente()})[view]()}
+function quickAdd(){openSheet(()=>head('Ajouter')+[['🗓️','Un rendez-vous','editRdv()'],['🔔','Une relance','editRelance()'],['👤','Une cliente / hôtesse','editContact()'],['🧁','Un atelier','editAtelier()'],['💶','Une vente','editVente()'],['🤝','Une équipière','editEquipe()']].map(([i,l,f])=>`<button class="btn full" style="text-align:left" onclick="closeSheet();${f}">${i}&nbsp; ${l}</button>`).join(''))}
 
 /* ---------- réglages ---------- */
 function openSettings(){openSheet(()=>head('Réglages')+
   `<div class="card"><label>Mon prénom<input id="setPrenom" value="${esc(S.settings.prenom||'')}"></label><button class="btn primary full" onclick="savePrenom()">Enregistrer</button></div>
   <div class="card"><h2>Modèles de messages <button class="link" onclick="editModele()">+ Ajouter</button></h2><p class="note" style="margin:0 0 4px">Écris {prenom} pour insérer automatiquement le prénom de la personne.</p>${(S.settings.modeles||[]).map((m,i)=>`<div class="item" onclick="editModele(${i})" style="cursor:pointer"><div class="it-main"><div class="it-t">${esc(m.nom)}</div><div class="it-s">${esc((m.texte||'').slice(0,70))}…</div></div>›</div>`).join('')}</div>
-  <div class="card"><h2>Sauvegarde</h2><div class="row" style="margin-bottom:8px"><button class="btn sm" onclick="exportJSON()">⬇️ Sauvegarder</button><button class="btn sm" onclick="document.getElementById('impFile').click()">⬆️ Restaurer</button></div><button class="btn sm full" onclick="exportCSV()">📄 Exporter les contacts (Excel)</button><input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></div>
+  <div class="card"><h2>Sauvegarde</h2><div class="row" style="margin-bottom:8px"><button class="btn sm" onclick="exportJSON()">⬇️ Sauvegarder</button><button class="btn sm" onclick="document.getElementById('impFile').click()">⬆️ Restaurer</button></div><button class="btn sm full" onclick="importSheet()">📥 Importer des contacts (Excel / CSV)</button><button class="btn sm full" onclick="exportCSV()">📄 Exporter les contacts (Excel)</button><input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></div>
   <div class="card"><h2>Synchronisation</h2><p style="font-size:13.5px;line-height:1.5">${mode==='cloud'?`☁️ Connectée : <b>${esc(user&&user.email||'')}</b><br>Tes données sont synchronisées sur tous tes appareils.`:'📱 Tes données sont enregistrées sur cet appareil uniquement. Pense à faire une sauvegarde de temps en temps.'}</p>${mode==='cloud'?'<button class="btn full" style="margin-top:10px" onclick="logout()">Se déconnecter</button>':''}</div>`,true)}
 function savePrenom(){put('settings',{...S.settings,prenom:document.getElementById('setPrenom').value.trim()});toast('Enregistré ✓')}
 function editModele(i){const m=i!=null?S.settings.modeles[i]:{nom:'',texte:'Bonjour {prenom}, '};
