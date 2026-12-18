@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8A5A3B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Le Carnet de Ninie</title>
+<style>
+:root{--p:#8A5A3B;--p2:#6E4529;--cream:#F8F2EA;--gold:#B5453F;--kraft:#D9B99B;--ink:#3A2A22;--muted:#8C7666;--line:#EADCCD;--ok:#2E7D5B;--late:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);font-size:15px}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#8A5A3B,#A8744E);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header h1{font-size:18px;font-weight:700}
+header small{display:block;font-family:'Dancing Script',cursive;font-size:17px;color:#F3E3D0;font-weight:700;line-height:1}
+.hl{display:flex;align-items:center;gap:10px}
+.hl img{width:40px;height:40px;border-radius:50%;border:2px solid #F3E3D0;background:#fff}
+.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px}
+main{padding:14px 14px 120px;max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;padding:8px 0 7px;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button .i{font-size:19px;filter:grayscale(1);opacity:.55}
+nav button.on{color:var(--p);font-weight:700}
+nav button.on .i{filter:none;opacity:1}
+.badge{position:absolute;top:3px;left:calc(50% + 6px);background:var(--late);color:#fff;border-radius:9px;font-size:10px;font-weight:700;padding:1px 5px;min-width:17px}
+.fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--gold);color:#fff;font-size:30px;line-height:1;border:0;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(60,20,30,.06);border:1px solid var(--line)}
+.card h2{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile b{display:block;font-size:21px;color:var(--p)}
+.tile span{font-size:12px;color:var(--muted)}
+.tile.alert b{color:var(--late)}
+.item{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.it-main{flex:1;min-width:0;cursor:pointer}
+.it-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.it-n{font-size:12.5px;margin-top:3px;color:#5a4449}
+.it-act{display:flex;gap:5px;flex-shrink:0}
+.ib{width:35px;height:35px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.ib.ok{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:10px;background:#F3E6DA;color:var(--p);vertical-align:middle;white-space:nowrap}
+.tag.g{background:#F8E1DF;color:var(--gold)}.tag.v{background:#e3f2ea;color:var(--ok)}.tag.r{background:#fbe3e0;color:var(--late)}.tag.n{background:#eee;color:#666}
+.late .it-s{color:var(--late)}
+.grp{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 2px 6px}
+.grp.r{color:var(--late)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:7px 13px;font-size:13px;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font-size:16px;margin-bottom:10px;background:#fff}
+.empty{text-align:center;color:var(--muted);padding:20px 10px;font-size:14px;line-height:1.5}
+.sheetwrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.hidden{display:none!important}
+.backdrop{position:absolute;inset:0;background:rgba(30,10,15,.45)}
+.sheet{position:relative;background:var(--cream);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sh-head h3{font-size:18px}
+.x{border:0;background:#eadfd8;width:34px;height:34px;border-radius:50%;font-size:15px;flex-shrink:0;color:var(--ink)}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+.sh-actions{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600;color:var(--ink)}
+.btn.primary{background:var(--p);color:#fff;border-color:var(--p)}
+.btn.gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn.danger{color:var(--late);flex:0 0 auto}
+.btn.sm{padding:9px 12px;font-size:13.5px}
+.btn.full{width:100%;display:block;margin-bottom:8px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.act{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;color:var(--ink);text-decoration:none;display:block}
+.act i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+.act.off{opacity:.35}
+.info>div{padding:7px 0;font-size:14px;border-bottom:1px dashed var(--line);line-height:1.4}
+.info>div:last-child{border:0}
+.info span{color:var(--muted);font-size:12px;display:block}
+.link{background:none;border:0;color:var(--p);font-weight:700;font-size:13px;white-space:nowrap}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.hello{font-family:'Dancing Script',cursive;font-size:30px;font-weight:700;color:var(--p);margin:2px 2px 12px;line-height:1.1}
+.hello small{display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;font-weight:400;color:var(--muted);text-transform:capitalize}
+.note{font-size:12.5px;color:var(--muted);margin:-4px 2px 10px}
+#toast{position:fixed;left:50%;bottom:calc(142px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 15px;border-radius:12px;font-size:14px;z-index:40;display:none;align-items:center;gap:14px;max-width:92%;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast button{background:none;border:0;color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
+.login{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#D9B99B,#8A5A3B);display:flex;align-items:center;justify-content:center;padding:20px}
+.login .box{background:var(--cream);border-radius:18px;padding:22px;width:100%;max-width:380px}
+.big{font-family:'Dancing Script',cursive;font-size:34px;font-weight:700;color:var(--p);text-align:center}
+.card h2{font-family:inherit}
+.card{background-image:linear-gradient(#fff,#fff)}
+body{background:var(--cream) repeating-linear-gradient(transparent 0 31px,rgba(138,90,59,.05) 31px 32px)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl"><img src="logo.png" alt=""><div><small>Les envies de Ninie</small><h1 id="hTitle">Accueil</h1></div></div>
+  <button class="hbtn" onclick="openSettings()" aria-label="Réglages">⚙️</button>
+</header>
+<main id="main"></main>
+<button class="fab" onclick="fabAction()" aria-label="Ajouter">+</button>
+<nav id="nav"></nav>
+
+<div id="sheetWrap" class="sheetwrap hidden"><div class="backdrop" onclick="closeSheet()"></div><div class="sheet" id="sheet"></div></div>
+
+<div id="login" class="login hidden"><div class="box">
+  <img src="logo.png" alt="" style="width:110px;height:110px;border-radius:50%;display:block;margin:0 auto 6px;border:3px solid #D9B99B"><div class="big">Le Carnet de Ninie</div>
+  <p style="color:var(--muted);font-size:13.5px;margin:4px 0 16px">Connecte-toi pour retrouver tes clientes, tes ateliers et ton équipe.</p>
+  <label>E-mail<input id="lgEmail" type="email" autocomplete="username"></label>
+  <label>Mot de passe<input id="lgPass" type="password" autocomplete="current-password"></label>
+  <button class="btn primary full" onclick="doLogin()">Se connecter</button>
+  <div class="row"><button class="btn sm" onclick="doSignup()">Créer mon compte</button><button class="btn sm" onclick="doReset()">Mot de passe oublié</button></div>
+  <p id="lgErr" style="color:var(--late);font-size:13px;margin-top:10px"></p>
+</div></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   SYNCHRONISATION FIREBASE (facultatif)
+   Laisse null pour garder les données sur le téléphone uniquement.
+   Pour synchroniser téléphone + ordinateur, remplace null par la
+   configuration de ton projet Firebase, par exemple :
+   const FIREBASE_CONFIG = {
+     apiKey: "AIza...", authDomain: "mon-projet.firebaseapp.com",
+     projectId: "mon-projet", storageBucket: "mon-projet.appspot.com",
+     messagingSenderId: "123456789", appId: "1:123:web:abc"
+   };
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDJirDUmKCQKqQbv2ws__i41_oyDCwStE4",
+  authDomain: "carnet-ninie.firebaseapp.com",
+  projectId: "carnet-ninie",
+  storageBucket: "carnet-ninie.firebasestorage.app",
+  messagingSenderId: "618697173843",
+  appId: "1:618697173843:web:356cc27d536379fa4f8fa6"
+};
+
+const COLS=['contacts','relances','ateliers','equipe','ventes'];
+const LS_KEY='carnetNinie_v1';
+const TYPES=['Cliente','Hôtesse','Future hôtesse','Prospect','Recrue potentielle'];
+const MOTIFS=['Suivi après atelier',"Proposition d'atelier",'Remerciement hôtesse','Livraison','Paiement','Nouveautés / catalogue','Anniversaire','Point équipe','Recrutement','Autre'];
+const CANAUX=['SMS','Appel','WhatsApp','Messenger','E-mail','En personne'];
+const ASTAT=['Prévu','Réalisé','Reporté','Annulé'];
+const VSTAT=['Commandée','Livrée','Payée'];
+const ESTAT=['Active','Démarrage','En pause','Inactive'];
+const DEFAULT_SETTINGS={id:'main',prenom:'',modeles:[
+ {nom:'Remerciement hôtesse',texte:"Bonjour {prenom} ! Merci encore pour ton accueil lors de l'atelier, c'était un super moment 😊 Je reviens vers toi très vite pour tes cadeaux hôtesse."},
+ {nom:'Suivi après atelier',texte:"Bonjour {prenom}, j'espère que tu vas bien ! As-tu eu le temps de réfléchir aux produits vus à l'atelier ? Je reste disponible pour toutes tes questions."},
+ {nom:"Proposition d'atelier",texte:"Bonjour {prenom} ! Ça te dirait d'organiser un atelier chez toi ? On passe un bon moment entre amis et tu gagnes de jolis cadeaux hôtesse 🍰"},
+ {nom:'Livraison',texte:"Bonjour {prenom}, ta commande est arrivée ! Quand puis-je te la déposer ?"},
+ {nom:'Satisfaction',texte:"Coucou {prenom} ! Alors, tu as pu tester tes nouveaux produits ? Dis-moi ce que tu as réalisé, j'adore voir les photos 😍"},
+ {nom:'Point équipe',texte:"Coucou {prenom} ! Comment ça se passe pour toi en ce moment ? On se fait un petit point cette semaine ?"}
+]};
+
+let S={contacts:[],relances:[],ateliers:[],equipe:[],ventes:[],settings:clone(DEFAULT_SETTINGS)};
+let mode='local',fb=null,user=null,unsubs=[];
+let view='accueil',relTab='todo',atTab='avenir',cType='Toutes',cSearch='',vMonth=null;
+let stack=[],drawnTop=null,_form=null,_msg=null;
+
+/* ---------- utilitaires ---------- */
+function clone(o){return JSON.parse(JSON.stringify(o))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const toStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>toStr(new Date());
+const addDays=(s,n)=>{const d=s?new Date(s+'T12:00:00'):new Date();d.setDate(d.getDate()+n);return toStr(d)};
+const fmtD=s=>s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'';
+const fmtLong=s=>s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+const fmtBday=s=>s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const month=s=>(s||'').slice(0,7);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const byDate=(a,b)=>(a.date||'').localeCompare(b.date||'');
+const byDateDesc=(a,b)=>(b.date||'').localeCompare(a.date||'');
+const personName=p=>p?((p.prenom||'')+' '+(p.nom||'')).trim()||'Sans nom':'Fiche supprimée';
+const sortP=l=>[...l].sort((a,b)=>personName(a).localeCompare(personName(b),'fr'));
+const target=r=>(r.cible==='equipe'?S.equipe:S.contacts).find(x=>x.id===r.refId);
+const lastDone=id=>{const l=S.relances.filter(r=>r.refId===id&&r.statut==='fait').map(r=>r.doneAt||r.date).sort();return l[l.length-1]||null};
+const daysSince=s=>Math.round((new Date(today()+'T12:00:00')-new Date(s+'T12:00:00'))/864e5);
+const nextRel=id=>S.relances.filter(r=>r.refId===id&&r.statut!=='fait').sort(byDate)[0];
+function daysToBday(s){if(!s)return null;const[,m,d]=s.split('-').map(Number);const n=new Date();n.setHours(0,0,0,0);let b=new Date(n.getFullYear(),m-1,d);if(b<n)b=new Date(n.getFullYear()+1,m-1,d);return Math.round((b-n)/864e5)}
+function sortRels(l){return [...l].sort((a,b)=>{const da=a.statut==='fait',db=b.statut==='fait';if(da!==db)return da?1:-1;return da?(b.doneAt||b.date||'').localeCompare(a.doneAt||a.date||''):byDate(a,b)})}
+function waNum(t){let n=(t||'').replace(/[^\d+]/g,'');if(n.startsWith('+'))return n.slice(1);if(n.startsWith('00'))return n.slice(2);if(n.startsWith('0'))return '33'+n.slice(1);return n}
+const infoLine=(l,v)=>(v||v===0)?`<div><span>${l}</span>${esc(v).replace(/\n/g,'<br>')}</div>`:'';
+let tT;function toast(msg,act,fn){const el=document.getElementById('toast');el.innerHTML=esc(msg)+(act?`<button id="tAct">${esc(act)}</button>`:'');el.style.display='flex';if(act)document.getElementById('tAct').onclick=()=>{el.style.display='none';fn()};clearTimeout(tT);tT=setTimeout(()=>el.style.display='none',act?6000:2500)}
+
+/* ---------- données ---------- */
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(d){COLS.forEach(c=>S[c]=Array.isArray(d[c])?d[c]:[]);S.settings=Object.assign(clone(DEFAULT_SETTINGS),d.settings||{})}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){toast("Enregistrement impossible sur cet appareil")}}
+function ref(col,id){return fb.db.collection('users').doc(user.uid).collection(col).doc(id)}
+function store(col,obj){
+  if(!obj.id)obj.id=col==='settings'?'main':uid();
+  obj.updatedAt=Date.now();
+  if(col==='settings')S.settings=obj;
+  else{const i=S[col].findIndex(x=>x.id===obj.id);if(i>=0)S[col][i]=obj;else S[col].push(obj)}
+  if(mode==='cloud'&&user)ref(col,obj.id).set(clone(obj)).catch(()=>toast('Erreur de synchronisation'));
+  return obj;
+}
+function put(col,obj){obj=store(col,clone(obj));if(mode!=='cloud')saveLocal();render();return obj}
+function del(col,id){S[col]=S[col].filter(x=>x.id!==id);if(mode==='cloud'&&user)ref(col,id).delete();else saveLocal();render()}
+
+/* ---------- Firebase ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function initCloud(){
+  const b='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadScript(b+'firebase-app-compat.js');
+  await loadScript(b+'firebase-auth-compat.js');
+  await loadScript(b+'firebase-firestore-compat.js');
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db=firebase.firestore();
+  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  fb={db,auth:firebase.auth()};
+  fb.auth.onAuthStateChanged(u=>{
+    user=u;unsubs.forEach(f=>f());unsubs=[];
+    document.getElementById('login').classList.toggle('hidden',!!u);
+    if(!u){COLS.forEach(c=>S[c]=[]);S.settings=clone(DEFAULT_SETTINGS);render();return}
+    const base=db.collection('users').doc(u.uid);
+    COLS.concat(['settings']).forEach(col=>unsubs.push(base.collection(col).onSnapshot(snap=>{
+      const arr=[];snap.forEach(d=>arr.push(d.data()));
+      if(col==='settings')S.settings=Object.assign(clone(DEFAULT_SETTINGS),arr.find(x=>x.id==='main')||{});
+      else S[col]=arr;
+      render();
+    })));
+  });
+}
+function lgErr(e){const m={'auth/invalid-email':'Adresse e-mail invalide.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/wrong-password':'Mot de passe incorrect.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/too-many-requests':'Trop de tentatives, réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.'};document.getElementById('lgErr').textContent=m[e.code]||('Erreur : '+(e.message||e))}
+const lgVals=()=>[document.getElementById('lgEmail').value.trim(),document.getElementById('lgPass').value];
+function doLogin(){const[e,p]=lgVals();fb.auth.signInWithEmailAndPassword(e,p).catch(lgErr)}
+function doSignup(){const[e,p]=lgVals();fb.auth.createUserWithEmailAndPassword(e,p).catch(lgErr)}
+function doReset(){const[e]=lgVals();if(!e){document.getElementById('lgErr').textContent="Écris d'abord ton e-mail.";return}fb.auth.sendPasswordResetEmail(e).then(()=>{document.getElementById('lgErr').textContent='E-mail de réinitialisation envoyé ✓'}).catch(lgErr)}
+function logout(){if(confirm('Se déconnecter ?')){closeAll();fb.auth.signOut()}}
+
+/* ---------- feuilles (fenêtres du bas) ---------- */
+function openSheet(fn,refresh){const sh=document.getElementById('sheet');const cur=stack[stack.length-1];if(cur)cur.scroll=sh.scrollTop;stack.push({fn,refresh:!!refresh});draw()}
+function draw(){
+  const w=document.getElementById('sheetWrap'),sh=document.getElementById('sheet'),top=stack[stack.length-1];
+  if(!top){w.classList.add('hidden');document.body.style.overflow='';drawnTop=null;return}
+  const keep=drawnTop===top?sh.scrollTop:(top.scroll||0);
+  sh.innerHTML=top.fn();sh.scrollTop=keep;drawnTop=top;
+  w.classList.remove('hidden');document.body.style.overflow='hidden';
+}
+function closeSheet(){stack.pop();draw()}
+function closeAll(){stack=[];draw()}
+const head=t=>`<div class="sh-head"><h3>${t}</h3><button class="x" onclick="closeSheet()" aria-label="Fermer">✕</button></div>`;
+const gone=()=>head('Fiche supprimée')+'<div class="empty">Cette fiche n\'existe plus.</div>';
+
+/* ---------- formulaires ---------- */
+function openForm(cfg){_form=cfg;openSheet(()=>formHTML(cfg))}
+function formHTML(cfg){
+  const v=cfg.values||{};let h=head(esc(cfg.title))+'<form id="frm" onsubmit="return false">';
+  cfg.fields.forEach(f=>{
+    const val=v[f.k]??f.def??'';h+=`<label>${esc(f.l)}${f.req?' *':''}`;
+    if(f.t==='select'){
+      h+=`<select name="${f.k}">`;let cur,open=false;
+      (typeof f.o==='function'?f.o():f.o).forEach(o=>{
+        if(typeof o==='string')o={v:o,l:o};
+        if(o.g!==cur){if(open){h+='</optgroup>';open=false}if(o.g){h+=`<optgroup label="${esc(o.g)}">`;open=true}cur=o.g}
+        h+=`<option value="${esc(o.v)}" ${String(o.v)===String(val)?'selected':''}>${esc(o.l)}</option>`;
+      });
+      if(open)h+='</optgroup>';h+='</select>';
+    }else if(f.t==='textarea')h+=`<textarea name="${f.k}" rows="3" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`;
+    else h+=`<input name="${f.k}" type="${f.t==='number'?'text':(f.t||'text')}" value="${esc(val)}" placeholder="${esc(f.ph||'')}" ${f.t==='number'?'inputmode="decimal"':''}>`;
+    h+='</label>';
+  });
+  h+=`</form><div class="sh-actions">${cfg.onDelete?'<button class="btn danger" onclick="deleteForm()">Supprimer</button>':''}<button class="btn primary" onclick="submitForm()">Enregistrer</button></div>`;
+  return h;
+}
+function submitForm(){
+  const cfg=_form,fd=new FormData(document.getElementById('frm')),out={};
+  cfg.fields.forEach(f=>{let x=fd.get(f.k);x=x==null?'':String(x).trim();if(f.t==='number'&&x!=='')x=Number(x.replace(/\s|€/g,'').replace(',','.'))||0;out[f.k]=x});
+  const miss=cfg.fields.find(f=>f.req&&(out[f.k]===''||out[f.k]==null));
+  if(miss){toast('À compléter : '+miss.l);return}
+  closeSheet();cfg.onSave(out);
+}
+function deleteForm(){if(!confirm('Supprimer définitivement ?'))return;const cfg=_form;closeSheet();cfg.onDelete()}
+function contactOptions(){return [{v:'',l:'— Aucune —'}].concat(sortP(S.contacts).map(c=>({v:c.id,l:personName(c)+(c.type?' · '+c.type:'')})))}
+function whoOptions(){return [{v:'',l:'— Choisir —'}].concat(sortP(S.contacts).map(c=>({v:'c:'+c.id,l:personName(c),g:'Clientes & contacts'}))).concat(sortP(S.equipe).map(e=>({v:'e:'+e.id,l:personName(e),g:'Mon équipe'})))}
+function atelierOptions(){return [{v:'',l:'— Aucun —'}].concat([...S.ateliers].sort(byDateDesc).map(a=>{const h=S.contacts.find(c=>c.id===a.hotesseId);return{v:a.id,l:fmtD(a.date)+' · '+(h?personName(h):'atelier')}}))}
+function ensureContact(v,key,newKey,type){if(v[newKey]){const p=v[newKey].split(/\s+/);const c=put('contacts',{prenom:p.shift(),nom:p.join(' '),type});v[key]=c.id}delete v[newKey]}
+
+function editContact(id,preset){
+  const c=id?S.contacts.find(x=>x.id===id):Object.assign({type:'Cliente'},preset);
+  openForm({title:id?'Modifier la fiche':'Nouveau contact',values:c,fields:[
+    {k:'prenom',l:'Prénom',req:1},{k:'nom',l:'Nom'},{k:'type',l:'Type',t:'select',o:TYPES},
+    {k:'tel',l:'Téléphone',t:'tel'},{k:'email',l:'E-mail',t:'email'},{k:'adresse',l:'Adresse / ville'},
+    {k:'anniversaire',l:'Anniversaire',t:'date'},{k:'source',l:"Comment je l'ai connue",ph:'Atelier chez…, bouche-à-oreille…'},
+    {k:'notes',l:'Notes',t:'textarea',ph:'Goûts, produits déjà achetés, envies…'}],
+    onSave:v=>{const o=put('contacts',{...c,...v});if(!id)showContact(o.id)},
+    onDelete:id?()=>{S.relances.filter(r=>r.refId===id).forEach(r=>del('relances',r.id));del('contacts',id);closeSheet()}:null});
+}
+function editEquipe(id){
+  const e=id?S.equipe.find(x=>x.id===id):{statut:'Démarrage',dateEntree:today()};
+  openForm({title:id?"Modifier l'équipière":'Nouvelle équipière',values:e,fields:[
+    {k:'prenom',l:'Prénom',req:1},{k:'nom',l:'Nom'},{k:'tel',l:'Téléphone',t:'tel'},{k:'email',l:'E-mail',t:'email'},
+    {k:'dateEntree',l:"Date d'entrée dans l'équipe",t:'date'},{k:'statut',l:'Statut',t:'select',o:ESTAT},
+    {k:'niveau',l:'Niveau / statut',ph:'Ex. conseillère, animatrice…'},{k:'objectif',l:'Objectif du moment',ph:'Ex. 4 ateliers ce mois-ci'},
+    {k:'anniversaire',l:'Anniversaire',t:'date'},{k:'notes',l:'Notes',t:'textarea',ph:'Disponibilités, points forts, besoins de formation…'}],
+    onSave:v=>{const o=put('equipe',{...e,...v});if(!id)showEquipe(o.id)},
+    onDelete:id?()=>{S.relances.filter(r=>r.refId===id).forEach(r=>del('relances',r.id));del('equipe',id);closeSheet()}:null});
+}
+function editRelance(id,preset){
+  const r=id?S.relances.find(x=>x.id===id):Object.assign({date:today(),statut:'a_faire',canal:'SMS',motif:MOTIFS[0]},preset);
+  const who=r.refId?(r.cible==='equipe'?'e:':'c:')+r.refId:'';
+  openForm({title:id?'Modifier la relance':'Nouvelle relance',values:{...r,who},fields:[
+    {k:'who',l:'Qui relancer ?',t:'select',req:1,o:whoOptions},{k:'date',l:'Date',t:'date',req:1},
+    {k:'motif',l:'Motif',t:'select',o:MOTIFS},{k:'canal',l:'Canal',t:'select',o:CANAUX},
+    {k:'note',l:'Note',t:'textarea',ph:'Ce que je dois lui dire, ce qu\'elle m\'a répondu…'},
+    {k:'statut',l:'Statut',t:'select',o:[{v:'a_faire',l:'À faire'},{v:'fait',l:'Faite'}]}],
+    onSave:v=>{const[p,rid]=v.who.split(':');const o={...r,...v,cible:p==='e'?'equipe':'contact',refId:rid};delete o.who;
+      if(o.statut==='fait'&&!o.doneAt)o.doneAt=today();if(o.statut!=='fait')delete o.doneAt;put('relances',o)},
+    onDelete:id?()=>del('relances',id):null});
+}
+function editAtelier(id,preset){
+  const a=id?S.ateliers.find(x=>x.id===id):Object.assign({date:addDays(today(),7),statut:'Prévu'},preset);
+  openForm({title:id?"Modifier l'atelier":'Nouvel atelier',values:a,fields:[
+    {k:'date',l:'Date',t:'date',req:1},{k:'heure',l:'Heure',t:'time'},
+    {k:'hotesseId',l:'Hôtesse',t:'select',o:contactOptions},{k:'newH',l:'… ou nouvelle hôtesse (prénom nom)'},
+    {k:'lieu',l:'Lieu'},{k:'theme',l:'Thème',ph:'Ex. desserts de fêtes, cuisine du quotidien…'},
+    {k:'invites',l:"Nombre d'invitées",t:'number'},{k:'statut',l:'Statut',t:'select',o:ASTAT},
+    {k:'cadeauHotesse',l:'Cadeau hôtesse'},{k:'notes',l:'Notes',t:'textarea'}],
+    onSave:v=>{ensureContact(v,'hotesseId','newH','Hôtesse');const o=put('ateliers',{...a,...v});if(!id)showAtelier(o.id)},
+    onDelete:id?()=>{del('ateliers',id);closeSheet()}:null});
+}
+function atelierDone(id){
+  const a=S.ateliers.find(x=>x.id===id);
+  openForm({title:"Bilan de l'atelier",values:a,fields:[
+    {k:'presents',l:'Nombre de présentes',t:'number'},
+    {k:'ca',l:'CA total (si tu ne saisis pas les commandes une par une)',t:'number'},
+    {k:'cadeauHotesse',l:'Cadeau hôtesse'},
+    {k:'notes',l:'Notes',t:'textarea',ph:'Futures hôtesses repérées, recrues potentielles…'},
+    {k:'auto',l:'Relances automatiques',t:'select',o:[{v:'1',l:'Oui : remerciement hôtesse (J+1) + suivi (J+7)'},{v:'0',l:'Non merci'}]}],
+    onSave:v=>{const auto=v.auto==='1';delete v.auto;put('ateliers',{...a,...v,statut:'Réalisé'});
+      if(auto&&a.hotesseId){
+        put('relances',{cible:'contact',refId:a.hotesseId,date:addDays(today(),1),motif:'Remerciement hôtesse',canal:'SMS',statut:'a_faire'});
+        put('relances',{cible:'contact',refId:a.hotesseId,date:addDays(today(),7),motif:'Suivi après atelier',canal:'Appel',statut:'a_faire',note:"Clôture de l'atelier, cadeaux hôtesse, dates en cascade"});
+        toast('Atelier clôturé · 2 relances créées');
+      }else toast('Atelier clôturé ✓')}});
+}
+function editVente(id,preset){
+  const v0=id?S.ventes.find(x=>x.id===id):Object.assign({date:today(),statut:'Commandée'},preset);
+  const fields=[{k:'date',l:'Date',t:'date',req:1},{k:'contactId',l:'Cliente',t:'select',o:contactOptions},{k:'newC',l:'… ou nouvelle cliente (prénom nom)'},
+    {k:'montant',l:'Montant (€)',t:'number',req:1},{k:'statut',l:'Statut',t:'select',o:VSTAT},{k:'atelierId',l:'Atelier lié',t:'select',o:atelierOptions},
+    {k:'articles',l:'Articles',t:'textarea'},{k:'notes',l:'Notes',t:'textarea'}];
+  if(!id)fields.push({k:'relLiv',l:'Relance livraison / satisfaction',t:'select',o:[{v:'',l:'Non'},{v:'7',l:'Dans 7 jours'},{v:'10',l:'Dans 10 jours'},{v:'15',l:'Dans 15 jours'}]});
+  openForm({title:id?'Modifier la vente':'Nouvelle vente',values:v0,fields,
+    onSave:v=>{ensureContact(v,'contactId','newC','Cliente');const rl=v.relLiv;delete v.relLiv;const o=put('ventes',{...v0,...v});
+      if(rl&&o.contactId){put('relances',{cible:'contact',refId:o.contactId,date:addDays(today(),+rl),motif:'Livraison',canal:'SMS',statut:'a_faire'});toast('Vente et relance enregistrées ✓')}},
+    onDelete:id?()=>del('ventes',id):null});
+}
+
+/* ---------- actions ---------- */
+function doneRelance(id){const r=S.relances.find(x=>x.id===id);put('relances',{...r,statut:'fait',doneAt:today()});
+  toast('Relance faite ✓','Prochaine relance',()=>editRelance(null,{cible:r.cible,refId:r.refId,date:addDays(today(),7),motif:r.motif,canal:r.canal}))}
+function reportSheet(id){openSheet(()=>head('Reporter la relance')+[[1,'Demain'],[3,'Dans 3 jours'],[7,'Dans 1 semaine'],[14,'Dans 2 semaines'],[30,'Dans 1 mois']].map(([n,l])=>`<button class="btn full" onclick="postpone('${id}',${n})">${l} <small style="color:var(--muted);font-weight:400">· ${fmtD(addDays(today(),n))}</small></button>`).join('')+`<button class="btn full" onclick="closeSheet();editRelance('${id}')">Choisir une date…</button>`)}
+function postpone(id,n){const r=S.relances.find(x=>x.id===id);closeSheet();put('relances',{...r,date:addDays(today(),n)});toast('Reportée au '+fmtD(addDays(today(),n)))}
+function pointFait(id){const n=prompt('Note sur ce point (facultatif) :','');if(n===null)return;
+  put('relances',{cible:'equipe',refId:id,date:today(),doneAt:today(),motif:'Point équipe',canal:'Appel',statut:'fait',note:n});
+  toast('Point noté ✓','Programmer le suivant',()=>editRelance(null,{cible:'equipe',refId:id,motif:'Point équipe',canal:'Appel',date:addDays(today(),14)}))}
+const fill=(t,p)=>(t||'').replace(/\{prenom\}/g,p.prenom||'').replace(/\{moi\}/g,S.settings.prenom||'');
+function msgSheet(cible,refId){
+  const p=(cible==='equipe'?S.equipe:S.contacts).find(x=>x.id===refId);if(!p)return;_msg={p};
+  openSheet(()=>{const tel=p.tel,tpls=S.settings.modeles||[];
+    return head('Message à '+esc(p.prenom||''))+(!tel?'<p class="empty">Pas de numéro dans la fiche : tu peux copier un message.</p>':'')+
+    tpls.map((t,i)=>`<div class="card"><div style="font-weight:700;margin-bottom:4px">${esc(t.nom)}</div><div style="font-size:13.5px;color:#5a4449;margin-bottom:10px;line-height:1.45">${esc(fill(t.texte,p))}</div><div class="row">${tel?`<button class="btn sm" onclick="sendTpl('sms',${i})">SMS</button><button class="btn sm" onclick="sendTpl('wa',${i})">WhatsApp</button>`:''}<button class="btn sm" onclick="copyTpl(${i})">Copier</button></div></div>`).join('')+
+    (tel?`<div class="row"><button class="btn" onclick="sendTpl('sms',-1)">SMS libre</button><button class="btn" onclick="sendTpl('wa',-1)">WhatsApp libre</button></div>`:'')})
+}
+function sendTpl(kind,i){const p=_msg.p,text=i>=0?fill(S.settings.modeles[i].texte,p):'',tel=(p.tel||'').replace(/[^\d+]/g,'');
+  if(kind==='sms')location.href='sms:'+tel+(text?'?body='+encodeURIComponent(text):'');
+  else window.open('https://wa.me/'+waNum(tel)+(text?'?text='+encodeURIComponent(text):''),'_blank')}
+function copyTpl(i){const t=fill(S.settings.modeles[i].texte,_msg.p);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Message copié ✓'),()=>toast('Copie impossible'))}
+
+/* ---------- éléments de liste ---------- */
+function relItem(r){
+  const p=target(r),t=today(),done=r.statut==='fait',late=!done&&r.date<t;
+  const tag=r.cible==='equipe'?'<span class="tag g">Équipe</span>':(p&&p.type?`<span class="tag">${esc(p.type)}</span>`:'');
+  const when=done?'Faite le '+fmtD(r.doneAt||r.date):(r.date===t?"Aujourd'hui":(late?'En retard · ':'')+fmtD(r.date));
+  const tel=p&&p.tel?p.tel.replace(/\s/g,''):'';
+  return `<div class="item ${late?'late':''}"><div class="it-main" onclick="editRelance('${r.id}')"><div class="it-t">${esc(personName(p))} ${tag}</div><div class="it-s">${esc(r.motif||'')} · ${esc(r.canal||'')} · ${when}</div>${r.note?`<div class="it-n">${esc(r.note)}</div>`:''}</div>${done||!p?'':`<div class="it-act">${tel?`<a class="ib" href="tel:${esc(tel)}" aria-label="Appeler">📞</a>`:''}<button class="ib" onclick="msgSheet('${r.cible}','${r.refId}')" aria-label="Message">💬</button><button class="ib" onclick="reportSheet('${r.id}')" aria-label="Reporter">⏭</button><button class="ib ok" onclick="doneRelance('${r.id}')" aria-label="Fait">✓</button></div>`}</div>`;
+}
+function atelierCA(a){const vs=S.ventes.filter(v=>v.atelierId===a.id);return vs.length?vs.reduce((s,v)=>s+(+v.montant||0),0):(+a.ca||0)}
+function atItem(a){
+  const h=S.contacts.find(c=>c.id===a.hotesseId),pastDue=a.statut==='Prévu'&&a.date<today();
+  const cls=pastDue?'r':({'Prévu':'g','Réalisé':'v','Annulé':'r','Reporté':'n'}[a.statut]||'');
+  return `<div class="item" onclick="showAtelier('${a.id}')"><div class="it-main"><div class="it-t">${fmtD(a.date)}${a.heure?' · '+esc(a.heure):''} — ${h?esc(personName(h)):'Hôtesse ?'}</div><div class="it-s">${esc(a.theme||'Atelier')}${a.lieu?' · '+esc(a.lieu):''}${a.statut==='Réalisé'?' · '+eur(atelierCA(a)):''}</div></div><span class="tag ${cls}">${pastDue?'À clôturer':esc(a.statut||'')}</span></div>`;
+}
+function vItem(v){
+  const c=S.contacts.find(x=>x.id===v.contactId),cls={'Commandée':'g','Livrée':'n','Payée':'v'}[v.statut]||'';
+  return `<div class="item" onclick="editVente('${v.id}')"><div class="it-main"><div class="it-t">${c?esc(personName(c)):'Vente'} — ${eur(v.montant)}</div><div class="it-s">${fmtD(v.date)}${v.articles?' · '+esc(v.articles):''}</div></div><span class="tag ${cls}">${esc(v.statut||'')}</span></div>`;
+}
+function actionsBar(p,kind){
+  const tel=(p.tel||'').replace(/\s/g,'');
+  return `<div class="actions">${tel?`<a class="act" href="tel:${esc(tel)}"><i>📞</i>Appeler</a>`:'<div class="act off"><i>📞</i>Appeler</div>'}<button class="act" onclick="msgSheet('${kind}','${p.id}')"><i>💬</i>Message</button>${p.email?`<a class="act" href="mailto:${esc(p.email)}"><i>✉️</i>E-mail</a>`:'<div class="act off"><i>✉️</i>E-mail</div>'}<button class="act" onclick="${kind==='equipe'?'editEquipe':'editContact'}('${p.id}')"><i>✏️</i>Modifier</button></div>`;
+}
+
+/* ---------- fiches détaillées ---------- */
+function showContact(id){openSheet(()=>{
+  const c=S.contacts.find(x=>x.id===id);if(!c)return gone();
+  const rels=sortRels(S.relances.filter(r=>r.refId===id)),ats=S.ateliers.filter(a=>a.hotesseId===id).sort(byDateDesc);
+  const vs=S.ventes.filter(v=>v.contactId===id).sort(byDateDesc),tot=vs.reduce((s,v)=>s+(+v.montant||0),0);
+  const empty=!c.tel&&!c.email&&!c.adresse&&!c.notes&&!c.source&&!c.anniversaire;
+  return head(esc(personName(c))+(c.type?` <span class="tag">${esc(c.type)}</span>`:''))+actionsBar(c,'contact')+
+  `<div class="card info">${infoLine('Téléphone',c.tel)}${infoLine('E-mail',c.email)}${infoLine('Adresse',c.adresse)}${c.anniversaire?infoLine('Anniversaire',fmtBday(c.anniversaire)):''}${infoLine('Connue par',c.source)}${infoLine('Notes',c.notes)}${empty?'<div class="empty">Touche Modifier pour compléter la fiche.</div>':''}</div>
+  <div class="card"><h2>Relances <button class="link" onclick="editRelance(null,{cible:'contact',refId:'${id}'})">+ Ajouter</button></h2>${rels.length?rels.slice(0,12).map(relItem).join(''):'<div class="empty">Aucune relance</div>'}</div>
+  <div class="card"><h2>Ateliers chez elle <button class="link" onclick="editAtelier(null,{hotesseId:'${id}'})">+ Planifier</button></h2>${ats.length?ats.map(atItem).join(''):'<div class="empty">Aucun atelier</div>'}</div>
+  <div class="card"><h2>Achats · ${eur(tot)} <button class="link" onclick="editVente(null,{contactId:'${id}'})">+ Vente</button></h2>${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucun achat noté</div>'}</div>`;
+},true)}
+function showEquipe(id){openSheet(()=>{
+  const e=S.equipe.find(x=>x.id===id);if(!e)return gone();
+  const rels=sortRels(S.relances.filter(r=>r.refId===id)),l=lastDone(id);
+  return head(esc(personName(e))+(e.statut?` <span class="tag g">${esc(e.statut)}</span>`:''))+actionsBar(e,'equipe')+
+  `<button class="btn gold full" style="margin-bottom:12px" onclick="pointFait('${id}')">✓ Point fait aujourd'hui</button>
+  <div class="card info"><div><span>Dernier contact</span>${l?fmtD(l)+' (il y a '+daysSince(l)+' j)':'—'}</div>${infoLine('Téléphone',e.tel)}${infoLine('E-mail',e.email)}${e.dateEntree?infoLine("Dans l'équipe depuis",fmtLong(e.dateEntree)):''}${infoLine('Niveau / statut',e.niveau)}${infoLine('Objectif du moment',e.objectif)}${e.anniversaire?infoLine('Anniversaire',fmtBday(e.anniversaire)):''}${infoLine('Notes',e.notes)}</div>
+  <div class="card"><h2>Suivi & relances <button class="link" onclick="editRelance(null,{cible:'equipe',refId:'${id}',motif:'Point équipe'})">+ Ajouter</button></h2>${rels.length?rels.slice(0,15).map(relItem).join(''):'<div class="empty">Aucun suivi noté</div>'}</div>`;
+},true)}
+function showAtelier(id){openSheet(()=>{
+  const a=S.ateliers.find(x=>x.id===id);if(!a)return gone();
+  const h=S.contacts.find(c=>c.id===a.hotesseId),vs=S.ventes.filter(v=>v.atelierId===id).sort(byDateDesc);
+  return head('Atelier du '+fmtD(a.date))+
+  (a.statut==='Prévu'||a.statut==='Reporté'?`<button class="btn gold full" style="margin-bottom:12px" onclick="atelierDone('${id}')">✓ Atelier réalisé</button>`:'')+
+  `<div class="card info">${h?`<div onclick="showContact('${h.id}')" style="cursor:pointer"><span>Hôtesse</span><b style="color:var(--p)">${esc(personName(h))} ›</b></div>`:''}${infoLine('Heure',a.heure)}${infoLine('Lieu',a.lieu)}${infoLine('Thème',a.theme)}${infoLine('Statut',a.statut)}${infoLine('Invitées',a.invites)}${infoLine('Présentes',a.presents)}${a.statut==='Réalisé'?infoLine("CA de l'atelier",eur(atelierCA(a))):''}${infoLine('Cadeau hôtesse',a.cadeauHotesse)}${infoLine('Notes',a.notes)}</div>
+  <div class="row" style="margin-bottom:12px">${h?`<button class="btn sm" onclick="editRelance(null,{cible:'contact',refId:'${h.id}',motif:'Remerciement hôtesse'})">🔔 Relancer l'hôtesse</button>`:''}<button class="btn sm" onclick="editAtelier('${id}')">✏️ Modifier</button></div>
+  <div class="card"><h2>Commandes de l'atelier <button class="link" onclick="editVente(null,{atelierId:'${id}',date:'${a.date}'})">+ Commande</button></h2>${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucune commande saisie</div>'}</div>`;
+},true)}
+
+/* ---------- écrans ---------- */
+function atGlobalCA(m){return S.ateliers.filter(a=>a.statut==='Réalisé'&&month(a.date)===m&&!S.ventes.some(v=>v.atelierId===a.id)).reduce((s,a)=>s+(+a.ca||0),0)}
+function caMonth(m){return S.ventes.filter(v=>month(v.date)===m).reduce((s,v)=>s+(+v.montant||0),0)+atGlobalCA(m)}
+
+function vAccueil(){
+  const t=today(),todo=S.relances.filter(r=>r.statut!=='fait'&&target(r));
+  const late=todo.filter(r=>r.date<t).sort(byDate),now=todo.filter(r=>r.date===t),m=month(t);
+  const atM=S.ateliers.filter(a=>month(a.date)===m&&a.statut!=='Annulé').length;
+  const next=S.ateliers.filter(a=>a.date>=t&&a.statut==='Prévu').sort(byDate).slice(0,3);
+  const toClose=S.ateliers.filter(a=>a.date<t&&a.statut==='Prévu');
+  let h=`<div class="hello">${new Date().getHours()<18?'Bonjour':'Bonsoir'}${S.settings.prenom?' '+esc(S.settings.prenom):''} 👋<small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small></div>
+  <div class="tiles"><div class="tile ${late.length?'alert':''}" onclick="relTab='todo';go('relances')"><b>${late.length}</b><span>relance(s) en retard</span></div><div class="tile" onclick="relTab='todo';go('relances')"><b>${now.length}</b><span>à faire aujourd'hui</span></div><div class="tile" onclick="atTab='avenir';go('ateliers')"><b>${atM}</b><span>atelier(s) ce mois-ci</span></div><div class="tile" onclick="go('ventes')"><b>${eur(caMonth(m))}</b><span>CA du mois</span></div></div>`;
+  const list=[...late,...now];
+  h+=`<div class="card"><h2>À faire aujourd'hui <button class="link" onclick="editRelance()">+ Relance</button></h2>${list.length?list.slice(0,8).map(relItem).join('')+(list.length>8?`<button class="link" onclick="go('relances')">Voir les ${list.length} relances →</button>`:''):'<div class="empty">Rien d\'urgent aujourd\'hui ✨</div>'}</div>`;
+  if(toClose.length)h+=`<div class="card"><h2>🧾 Ateliers à clôturer</h2>${toClose.sort(byDate).map(atItem).join('')}</div>`;
+  h+=`<div class="card"><h2>Prochains ateliers <button class="link" onclick="editAtelier()">+ Atelier</button></h2>${next.length?next.map(atItem).join(''):'<div class="empty">Aucun atelier prévu</div>'}</div>`;
+  const bd=[...S.contacts.map(p=>({p,k:'c'})),...S.equipe.map(p=>({p,k:'e'}))].map(o=>({...o,d:daysToBday(o.p.anniversaire)})).filter(o=>o.d!==null&&o.d<=14).sort((a,b)=>a.d-b.d);
+  if(bd.length)h+=`<div class="card"><h2>🎂 Anniversaires à venir</h2>${bd.map(o=>`<div class="item"><div class="it-main" onclick="${o.k==='c'?'showContact':'showEquipe'}('${o.p.id}')"><div class="it-t">${esc(personName(o.p))}</div><div class="it-s">${o.d===0?"Aujourd'hui ! 🎉":'Dans '+o.d+' j · '+fmtBday(o.p.anniversaire)}</div></div><div class="it-act"><button class="ib" onclick="msgSheet('${o.k==='c'?'contact':'equipe'}','${o.p.id}')">💬</button></div></div>`).join('')}</div>`;
+  const quiet=S.equipe.filter(e=>e.statut!=='Inactive'&&!nextRel(e.id)).map(e=>({e,l:lastDone(e.id)})).filter(o=>!o.l||daysSince(o.l)>=21);
+  if(quiet.length)h+=`<div class="card"><h2>🤝 Équipe à recontacter</h2>${quiet.map(o=>`<div class="item"><div class="it-main" onclick="showEquipe('${o.e.id}')"><div class="it-t">${esc(personName(o.e))}</div><div class="it-s">${o.l?'Dernier contact il y a '+daysSince(o.l)+' j':'Aucun contact noté'}</div></div><div class="it-act"><button class="ib" onclick="editRelance(null,{cible:'equipe',refId:'${o.e.id}',motif:'Point équipe',canal:'Appel'})" aria-label="Programmer">🔔</button></div></div>`).join('')}</div>`;
+  if(!S.contacts.length&&!S.equipe.length)h+=`<div class="card"><h2>Bienvenue dans ton carnet ! 🍰</h2><p style="font-size:14px;line-height:1.55">1. Touche ⚙️ pour indiquer ton prénom.<br>2. Ajoute tes clientes et hôtesses avec le bouton <b>+</b>.<br>3. Ajoute tes équipières dans l'onglet <b>Équipe</b>.<br>4. Programme tes relances et tes ateliers : tout ce qui est à faire s'affichera ici chaque jour.</p></div>`;
+  return h;
+}
+function vRelances(){
+  const t=today(),wk=addDays(t,7);
+  let h=`<div class="chips"><button class="chip ${relTab==='todo'?'on':''}" onclick="relTab='todo';render()">À faire</button><button class="chip ${relTab==='done'?'on':''}" onclick="relTab='done';render()">Faites</button></div>`;
+  if(relTab==='done'){const d=sortRels(S.relances.filter(r=>r.statut==='fait')).slice(0,80);return h+`<div class="card">${d.length?d.map(relItem).join(''):'<div class="empty">Aucune relance faite pour l\'instant</div>'}</div>`}
+  const todo=S.relances.filter(r=>r.statut!=='fait'&&target(r)).sort(byDate);
+  if(!todo.length)return h+'<div class="empty">Aucune relance prévue.<br>Touche <b>+</b> pour en programmer une.</div>';
+  [['En retard',todo.filter(r=>r.date<t),'r'],["Aujourd'hui",todo.filter(r=>r.date===t),''],['Les 7 prochains jours',todo.filter(r=>r.date>t&&r.date<=wk),''],['Plus tard',todo.filter(r=>r.date>wk),'']]
+   .forEach(([l,a,c])=>{if(a.length)h+=`<div class="grp ${c}">${l} (${a.length})</div><div class="card">${a.map(relItem).join('')}</div>`});
+  return h;
+}
+function contactList(){
+  const q=norm(cSearch),t=today();
+  if(!S.contacts.length)return '<div class="empty">Aucune cliente pour l\'instant.<br>Touche <b>+</b> pour ajouter ta première fiche.</div>';
+  const l=sortP(S.contacts).filter(c=>(cType==='Toutes'||c.type===cType)&&(!q||norm(personName(c)+' '+(c.tel||'')+' '+(c.adresse||'')+' '+(c.notes||'')).includes(q)));
+  if(!l.length)return '<div class="empty">Aucun résultat</div>';
+  return `<div class="card">${l.map(c=>{const nx=nextRel(c.id);return `<div class="item" onclick="showContact('${c.id}')"><div class="it-main"><div class="it-t">${esc(personName(c))} ${c.type?`<span class="tag">${esc(c.type)}</span>`:''}</div><div class="it-s">${esc(c.tel||c.adresse||'')}${nx?` · <span style="color:${nx.date<t?'var(--late)':'var(--p)'}">🔔 ${fmtD(nx.date)}</span>`:''}</div></div>›</div>`}).join('')}</div><div class="note" style="text-align:center">${l.length} fiche(s)</div>`;
+}
+function vContacts(){
+  return `<input class="search" type="search" placeholder="🔍 Rechercher un nom, un numéro…" value="${esc(cSearch)}" oninput="cSearch=this.value;document.getElementById('cList').innerHTML=contactList()"><div class="chips">${['Toutes',...TYPES].map(tp=>`<button class="chip ${cType===tp?'on':''}" onclick="cType='${tp}';render()">${tp}</button>`).join('')}</div><div id="cList">${contactList()}</div>`;
+}
+function vAteliers(){
+  const t=today(),m=month(t),done=S.ateliers.filter(a=>a.statut==='Réalisé'&&month(a.date)===m);
+  const caA=done.reduce((s,a)=>s+atelierCA(a),0);
+  let h=`<div class="tiles"><div class="tile"><b>${done.length}</b><span>atelier(s) réalisé(s) ce mois</span></div><div class="tile"><b>${eur(done.length?caA/done.length:0)}</b><span>CA moyen par atelier</span></div></div>
+  <div class="chips"><button class="chip ${atTab==='avenir'?'on':''}" onclick="atTab='avenir';render()">À venir</button><button class="chip ${atTab==='passes'?'on':''}" onclick="atTab='passes';render()">Réalisés & annulés</button></div>`;
+  const l=atTab==='avenir'?S.ateliers.filter(a=>a.statut==='Prévu'||a.statut==='Reporté').sort(byDate):S.ateliers.filter(a=>a.statut==='Réalisé'||a.statut==='Annulé').sort(byDateDesc);
+  return h+(l.length?`<div class="card">${l.map(atItem).join('')}</div>`:`<div class="empty">${atTab==='avenir'?'Aucun atelier prévu.<br>Touche <b>+</b> pour en planifier un.':'Aucun atelier passé'}</div>`);
+}
+function vEquipe(){
+  const act=S.equipe.filter(e=>e.statut!=='Inactive'),quiet=act.filter(e=>{const l=lastDone(e.id);return !l||daysSince(l)>=21});
+  let h=`<div class="tiles"><div class="tile"><b>${act.length}</b><span>équipière(s) active(s)</span></div><div class="tile ${quiet.length?'alert':''}"><b>${quiet.length}</b><span>sans contact depuis 3 semaines</span></div></div>`;
+  if(!S.equipe.length)return h+'<div class="empty">Ton équipe apparaîtra ici.<br>Touche <b>+</b> pour ajouter une équipière.</div>';
+  return h+`<div class="card">${sortP(S.equipe).map(e=>{const l=lastDone(e.id),nx=nextRel(e.id),cls={'Active':'v','Démarrage':'g','En pause':'n','Inactive':'r'}[e.statut]||'';
+    return `<div class="item" onclick="showEquipe('${e.id}')"><div class="it-main"><div class="it-t">${esc(personName(e))} <span class="tag ${cls}">${esc(e.statut||'')}</span></div><div class="it-s">${l?'Dernier contact il y a '+daysSince(l)+' j':'Aucun contact noté'}${nx?' · 🔔 '+fmtD(nx.date):''}</div>${e.objectif?`<div class="it-n">🎯 ${esc(e.objectif)}</div>`:''}</div>›</div>`}).join('')}</div>`;
+}
+function vVentes(){
+  if(!vMonth)vMonth=month(today());
+  const vs=S.ventes.filter(v=>month(v.date)===vMonth).sort(byDateDesc),tot=vs.reduce((s,v)=>s+(+v.montant||0),0),atG=atGlobalCA(vMonth);
+  const unpaid=S.ventes.filter(v=>v.statut!=='Payée').reduce((s,v)=>s+(+v.montant||0),0),toDeliver=S.ventes.filter(v=>v.statut==='Commandée').length;
+  return `<label>Mois<input type="month" value="${vMonth}" onchange="vMonth=this.value||month(today());render()"></label>
+  <div class="tiles"><div class="tile"><b>${eur(tot+atG)}</b><span>CA du mois</span></div><div class="tile"><b>${vs.length}</b><span>commande(s)</span></div><div class="tile"><b>${eur(vs.length?tot/vs.length:0)}</b><span>panier moyen</span></div><div class="tile ${unpaid?'alert':''}"><b>${eur(unpaid)}</b><span>reste à encaisser (total)</span></div></div>
+  ${atG?`<p class="note">Dont ${eur(atG)} de CA d'ateliers saisi globalement.</p>`:''}${toDeliver?`<p class="note">📦 ${toDeliver} commande(s) à livrer</p>`:''}
+  <div class="card">${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucune vente ce mois-ci</div>'}</div>`;
+}
+
+const VIEWS={accueil:['Accueil','🏠',vAccueil],relances:['Relances','🔔',vRelances],contacts:['Clientes','👥',vContacts],ateliers:['Ateliers','🧁',vAteliers],equipe:['Équipe','🤝',vEquipe],ventes:['Ventes','💶',vVentes]};
+function go(v){view=v;window.scrollTo(0,0);render()}
+function render(){
+  const t=today(),n=S.relances.filter(r=>r.statut!=='fait'&&r.date<=t&&target(r)).length;
+  document.getElementById('nav').innerHTML=Object.entries(VIEWS).map(([k,[l,i]])=>`<button class="${k===view?'on':''}" onclick="go('${k}')"><span class="i">${i}</span>${l}${k==='relances'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+  document.getElementById('hTitle').textContent=VIEWS[view][0];
+  document.getElementById('main').innerHTML=VIEWS[view][2]();
+  const top=stack[stack.length-1];if(top&&top.refresh)draw();
+}
+function fabAction(){({accueil:quickAdd,relances:()=>editRelance(),contacts:()=>editContact(),ateliers:()=>editAtelier(),equipe:()=>editEquipe(),ventes:()=>editVente()})[view]()}
+function quickAdd(){openSheet(()=>head('Ajouter')+[['🔔','Une relance','editRelance()'],['👤','Une cliente / hôtesse','editContact()'],['🧁','Un atelier','editAtelier()'],['💶','Une vente','editVente()'],['🤝','Une équipière','editEquipe()']].map(([i,l,f])=>`<button class="btn full" style="text-align:left" onclick="closeSheet();${f}">${i}&nbsp; ${l}</button>`).join(''))}
+
+/* ---------- réglages ---------- */
+function openSettings(){openSheet(()=>head('Réglages')+
+  `<div class="card"><label>Mon prénom<input id="setPrenom" value="${esc(S.settings.prenom||'')}"></label><button class="btn primary full" onclick="savePrenom()">Enregistrer</button></div>
+  <div class="card"><h2>Modèles de messages <button class="link" onclick="editModele()">+ Ajouter</button></h2><p class="note" style="margin:0 0 4px">Écris {prenom} pour insérer automatiquement le prénom de la personne.</p>${(S.settings.modeles||[]).map((m,i)=>`<div class="item" onclick="editModele(${i})" style="cursor:pointer"><div class="it-main"><div class="it-t">${esc(m.nom)}</div><div class="it-s">${esc((m.texte||'').slice(0,70))}…</div></div>›</div>`).join('')}</div>
+  <div class="card"><h2>Sauvegarde</h2><div class="row" style="margin-bottom:8px"><button class="btn sm" onclick="exportJSON()">⬇️ Sauvegarder</button><button class="btn sm" onclick="document.getElementById('impFile').click()">⬆️ Restaurer</button></div><button class="btn sm full" onclick="exportCSV()">📄 Exporter les contacts (Excel)</button><input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></div>
+  <div class="card"><h2>Synchronisation</h2><p style="font-size:13.5px;line-height:1.5">${mode==='cloud'?`☁️ Connectée : <b>${esc(user&&user.email||'')}</b><br>Tes données sont synchronisées sur tous tes appareils.`:'📱 Tes données sont enregistrées sur cet appareil uniquement. Pense à faire une sauvegarde de temps en temps.'}</p>${mode==='cloud'?'<button class="btn full" style="margin-top:10px" onclick="logout()">Se déconnecter</button>':''}</div>`,true)}
+function savePrenom(){put('settings',{...S.settings,prenom:document.getElementById('setPrenom').value.trim()});toast('Enregistré ✓')}
+function editModele(i){const m=i!=null?S.settings.modeles[i]:{nom:'',texte:'Bonjour {prenom}, '};
+  openForm({title:i!=null?'Modifier le modèle':'Nouveau modèle',values:m,fields:[{k:'nom',l:'Nom du modèle',req:1},{k:'texte',l:'Message',t:'textarea',req:1}],
+    onSave:v=>{const l=clone(S.settings.modeles||[]);if(i!=null)l[i]=v;else l.push(v);put('settings',{...S.settings,modeles:l})},
+    onDelete:i!=null?()=>{const l=clone(S.settings.modeles);l.splice(i,1);put('settings',{...S.settings,modeles:l})}:null})}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportJSON(){const d={app:'carnet-ninie',version:1,date:new Date().toISOString(),settings:S.settings};COLS.forEach(c=>d[c]=S[c]);download('carnet-ninie-sauvegarde-'+today()+'.json',JSON.stringify(d,null,1),'application/json');toast('Sauvegarde téléchargée ✓')}
+function exportCSV(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['Prénom','Nom','Type','Téléphone','E-mail','Adresse','Anniversaire','Connue par','Total achats','Notes']];
+  sortP(S.contacts).forEach(c=>rows.push([c.prenom,c.nom,c.type,c.tel,c.email,c.adresse,c.anniversaire,c.source,String(S.ventes.filter(v=>v.contactId===c.id).reduce((s,v)=>s+(+v.montant||0),0)).replace('.',','),c.notes]));
+  download('contacts-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+function importJSON(input){const f=input.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);
+  const n=COLS.reduce((s,c)=>s+(Array.isArray(d[c])?d[c].length:0),0);
+  if(!confirm(`Restaurer cette sauvegarde (${n} éléments) ? Les fiches actuelles sont conservées ; celles de la sauvegarde sont ajoutées ou mises à jour.`))return;
+  COLS.forEach(c=>(Array.isArray(d[c])?d[c]:[]).forEach(o=>{if(o&&o.id)store(c,o)}));
+  if(d.settings)store('settings',Object.assign(clone(DEFAULT_SETTINGS),d.settings,{id:'main'}));
+  if(mode!=='cloud')saveLocal();render();toast('Sauvegarde restaurée ✓')}catch(e){toast('Fichier de sauvegarde invalide')}finally{input.value=''}};rd.readAsText(f)}
+
+/* ---------- démarrage ---------- */
+async function boot(){
+  if(FIREBASE_CONFIG){mode='cloud';render();try{await initCloud()}catch(e){mode='local';loadLocal();render();toast('Connexion impossible : mode hors ligne sur cet appareil')}}
+  else{loadLocal();render()}
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+boot();
+</script>
+</body>
+</html>
