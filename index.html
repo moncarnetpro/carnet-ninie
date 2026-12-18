@@ -20,7 +20,7 @@ header h1{font-size:18px;font-weight:700}
 header small{display:block;font-family:'Dancing Script',cursive;font-size:17px;color:#F3E3D0;font-weight:700;line-height:1}
 .hl{display:flex;align-items:center;gap:10px}
 .hl img{width:40px;height:40px;border-radius:50%;border:2px solid #F3E3D0;background:#fff}
-.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px}
+.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:700}
 main{padding:14px 14px 120px;max-width:720px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;background:none;border:0;padding:8px 0 7px;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
@@ -97,7 +97,7 @@ body{background:var(--cream) repeating-linear-gradient(transparent 0 31px,rgba(1
 <body>
 <header>
   <div class="hl"><img src="logo.png" alt=""><div><small>Les envies de Ninie</small><h1 id="hTitle">Accueil</h1></div></div>
-  <button class="hbtn" onclick="openSettings()" aria-label="Réglages">⚙️</button>
+  <div style="display:flex;gap:8px"><button class="hbtn hidden" id="btnLogout" onclick="logout()" aria-label="Se déconnecter" title="Se déconnecter">⏻</button><button class="hbtn" onclick="openSettings()" aria-label="Réglages">⚙️</button></div>
 </header>
 <main id="main"></main>
 <button class="fab" onclick="fabAction()" aria-label="Ajouter">+</button>
@@ -215,7 +215,7 @@ async function initCloud(){
   fb={db,auth:firebase.auth()};
   fb.auth.onAuthStateChanged(u=>{
     user=u;unsubs.forEach(f=>f());unsubs=[];
-    document.getElementById('login').classList.toggle('hidden',!!u);
+    document.getElementById('login').classList.toggle('hidden',!!u);document.getElementById('btnLogout').classList.toggle('hidden',!u);
     if(!u){COLS.forEach(c=>S[c]=[]);S.settings=clone(DEFAULT_SETTINGS);render();return}
     const base=db.collection('users').doc(u.uid);
     COLS.concat(['settings']).forEach(col=>unsubs.push(base.collection(col).onSnapshot(snap=>{
@@ -231,7 +231,7 @@ const lgVals=()=>[document.getElementById('lgEmail').value.trim(),document.getEl
 function doLogin(){const[e,p]=lgVals();fb.auth.signInWithEmailAndPassword(e,p).catch(lgErr)}
 function doSignup(){const[e,p]=lgVals();fb.auth.createUserWithEmailAndPassword(e,p).catch(lgErr)}
 function doReset(){const[e]=lgVals();if(!e){document.getElementById('lgErr').textContent="Écris d'abord ton e-mail.";return}fb.auth.sendPasswordResetEmail(e).then(()=>{document.getElementById('lgErr').textContent='E-mail de réinitialisation envoyé ✓'}).catch(lgErr)}
-function logout(){if(confirm('Se déconnecter ?')){closeAll();fb.auth.signOut()}}
+function logout(){if(fb&&confirm('Se déconnecter ?')){closeAll();fb.auth.signOut()}}
 
 /* ---------- feuilles (fenêtres du bas) ---------- */
 function openSheet(fn,refresh){const sh=document.getElementById('sheet');const cur=stack[stack.length-1];if(cur)cur.scroll=sh.scrollTop;stack.push({fn,refresh:!!refresh});draw()}
@@ -244,7 +244,7 @@ function draw(){
 }
 function closeSheet(){stack.pop();draw()}
 function closeAll(){stack=[];draw()}
-const head=t=>`<div class="sh-head"><h3>${t}</h3><button class="x" onclick="closeSheet()" aria-label="Fermer">✕</button></div>`;
+const head=(t,ed)=>`<div class="sh-head"><h3>${t}</h3><div style="display:flex;gap:8px;flex-shrink:0">${ed?`<button class="x" style="background:var(--p);color:#fff" onclick="${ed}" aria-label="Modifier">✏️</button>`:''}<button class="x" onclick="closeSheet()" aria-label="Fermer">✕</button></div></div>`;
 const gone=()=>head('Fiche supprimée')+'<div class="empty">Cette fiche n\'existe plus.</div>';
 
 /* ---------- formulaires ---------- */
@@ -401,7 +401,7 @@ function showContact(id){openSheet(()=>{
   const rels=sortRels(S.relances.filter(r=>r.refId===id)),ats=S.ateliers.filter(a=>a.hotesseId===id).sort(byDateDesc);
   const vs=S.ventes.filter(v=>v.contactId===id).sort(byDateDesc),tot=vs.reduce((s,v)=>s+(+v.montant||0),0);
   const empty=!c.tel&&!c.email&&!c.adresse&&!c.notes&&!c.source&&!c.anniversaire;
-  return head(esc(personName(c))+(c.type?` <span class="tag">${esc(c.type)}</span>`:''))+actionsBar(c,'contact')+
+  return head(esc(personName(c))+(c.type?` <span class="tag">${esc(c.type)}</span>`:''),`editContact('${id}')`)+actionsBar(c,'contact')+
   `<div class="card info">${infoLine('Téléphone',c.tel)}${infoLine('E-mail',c.email)}${infoLine('Adresse',c.adresse)}${c.anniversaire?infoLine('Anniversaire',fmtBday(c.anniversaire)):''}${infoLine('Connue par',c.source)}${infoLine('Notes',c.notes)}${empty?'<div class="empty">Touche Modifier pour compléter la fiche.</div>':''}</div>
   <div class="card"><h2>Relances <button class="link" onclick="editRelance(null,{cible:'contact',refId:'${id}'})">+ Ajouter</button></h2>${rels.length?rels.slice(0,12).map(relItem).join(''):'<div class="empty">Aucune relance</div>'}</div>
   <div class="card"><h2>Ateliers chez elle <button class="link" onclick="editAtelier(null,{hotesseId:'${id}'})">+ Planifier</button></h2>${ats.length?ats.map(atItem).join(''):'<div class="empty">Aucun atelier</div>'}</div>
@@ -410,7 +410,7 @@ function showContact(id){openSheet(()=>{
 function showEquipe(id){openSheet(()=>{
   const e=S.equipe.find(x=>x.id===id);if(!e)return gone();
   const rels=sortRels(S.relances.filter(r=>r.refId===id)),l=lastDone(id);
-  return head(esc(personName(e))+(e.statut?` <span class="tag g">${esc(e.statut)}</span>`:''))+actionsBar(e,'equipe')+
+  return head(esc(personName(e))+(e.statut?` <span class="tag g">${esc(e.statut)}</span>`:''),`editEquipe('${id}')`)+actionsBar(e,'equipe')+
   `<button class="btn gold full" style="margin-bottom:12px" onclick="pointFait('${id}')">✓ Point fait aujourd'hui</button>
   <div class="card info"><div><span>Dernier contact</span>${l?fmtD(l)+' (il y a '+daysSince(l)+' j)':'—'}</div>${infoLine('Téléphone',e.tel)}${infoLine('E-mail',e.email)}${e.dateEntree?infoLine("Dans l'équipe depuis",fmtLong(e.dateEntree)):''}${infoLine('Niveau / statut',e.niveau)}${infoLine('Objectif du moment',e.objectif)}${e.anniversaire?infoLine('Anniversaire',fmtBday(e.anniversaire)):''}${infoLine('Notes',e.notes)}</div>
   <div class="card"><h2>Suivi & relances <button class="link" onclick="editRelance(null,{cible:'equipe',refId:'${id}',motif:'Point équipe'})">+ Ajouter</button></h2>${rels.length?rels.slice(0,15).map(relItem).join(''):'<div class="empty">Aucun suivi noté</div>'}</div>`;
@@ -418,7 +418,7 @@ function showEquipe(id){openSheet(()=>{
 function showAtelier(id){openSheet(()=>{
   const a=S.ateliers.find(x=>x.id===id);if(!a)return gone();
   const h=S.contacts.find(c=>c.id===a.hotesseId),vs=S.ventes.filter(v=>v.atelierId===id).sort(byDateDesc);
-  return head('Atelier du '+fmtD(a.date))+
+  return head('Atelier du '+fmtD(a.date),`editAtelier('${id}')`)+
   (a.statut==='Prévu'||a.statut==='Reporté'?`<button class="btn gold full" style="margin-bottom:12px" onclick="atelierDone('${id}')">✓ Atelier réalisé</button>`:'')+
   `<div class="card info">${h?`<div onclick="showContact('${h.id}')" style="cursor:pointer"><span>Hôtesse</span><b style="color:var(--p)">${esc(personName(h))} ›</b></div>`:''}${infoLine('Heure',a.heure)}${infoLine('Lieu',a.lieu)}${infoLine('Thème',a.theme)}${infoLine('Statut',a.statut)}${infoLine('Invitées',a.invites)}${infoLine('Présentes',a.presents)}${a.statut==='Réalisé'?infoLine("CA de l'atelier",eur(atelierCA(a))):''}${infoLine('Cadeau hôtesse',a.cadeauHotesse)}${infoLine('Notes',a.notes)}</div>
   <div class="row" style="margin-bottom:12px">${h?`<button class="btn sm" onclick="editRelance(null,{cible:'contact',refId:'${h.id}',motif:'Remerciement hôtesse'})">🔔 Relancer l'hôtesse</button>`:''}<button class="btn sm" onclick="editAtelier('${id}')">✏️ Modifier</button></div>
@@ -490,7 +490,7 @@ function vVentes(){
   return `<label>Mois<input type="month" value="${vMonth}" onchange="vMonth=this.value||month(today());render()"></label>
   <div class="tiles"><div class="tile"><b>${eur(tot+atG)}</b><span>CA du mois</span></div><div class="tile"><b>${vs.length}</b><span>commande(s)</span></div><div class="tile"><b>${eur(vs.length?tot/vs.length:0)}</b><span>panier moyen</span></div><div class="tile ${unpaid?'alert':''}"><b>${eur(unpaid)}</b><span>reste à encaisser (total)</span></div></div>
   ${atG?`<p class="note">Dont ${eur(atG)} de CA d'ateliers saisi globalement.</p>`:''}${toDeliver?`<p class="note">📦 ${toDeliver} commande(s) à livrer</p>`:''}
-  <div class="card">${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucune vente ce mois-ci</div>'}</div>`;
+  <div class="card">${vs.length?vs.map(vItem).join(''):'<div class="empty">Aucune vente ce mois-ci</div>'}</div>${vs.length?'<p class="note" style="text-align:center">Touche une vente pour la modifier</p>':''}`;
 }
 
 const VIEWS={accueil:['Accueil','🏠',vAccueil],relances:['Relances','🔔',vRelances],contacts:['Clientes','👥',vContacts],ateliers:['Ateliers','🧁',vAteliers],equipe:['Équipe','🤝',vEquipe],ventes:['Ventes','💶',vVentes]};
