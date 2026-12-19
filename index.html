@@ -20,7 +20,7 @@ header h1{font-size:18px;font-weight:700}
 header small{display:block;font-family:'Dancing Script',cursive;font-size:17px;color:#F3E3D0;font-weight:700;line-height:1}
 .hl{display:flex;align-items:center;gap:10px}
 .hl img{width:40px;height:40px;border-radius:50%;border:2px solid #F3E3D0;background:#fff}
-.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:700}
+.hbtn{background:rgba(255,255,255,.18);border:0;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
 main{padding:14px 14px 120px;max-width:720px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;min-width:0;background:none;border:0;padding:8px 0 7px;font-size:9.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
@@ -107,7 +107,7 @@ body{background:var(--cream) repeating-linear-gradient(transparent 0 31px,rgba(1
 <body>
 <header>
   <div class="hl"><img src="logo.png" alt=""><div><small>Les envies de Ninie</small><h1 id="hTitle">Accueil</h1></div></div>
-  <div style="display:flex;gap:8px"><button class="hbtn hidden" id="btnLogout" onclick="logout()" aria-label="Se déconnecter" title="Se déconnecter">⏻</button><button class="hbtn" onclick="openSettings()" aria-label="Réglages">⚙️</button></div>
+  <div style="display:flex;gap:8px"><button class="hbtn hidden" id="btnLogout" onclick="logout()" aria-label="Se déconnecter" title="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button><button class="hbtn" onclick="openSettings()" aria-label="Réglages"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </header>
 <main id="main"></main>
 <button class="fab" onclick="fabAction()" aria-label="Ajouter">+</button>
@@ -574,7 +574,7 @@ function vAccueil(){
   if(bd.length)h+=`<div class="card"><h2>🎂 Anniversaires à venir</h2>${bd.map(o=>`<div class="item"><div class="it-main" onclick="${o.k==='c'?'showContact':'showEquipe'}('${o.p.id}')"><div class="it-t">${esc(personName(o.p))}</div><div class="it-s">${o.d===0?"Aujourd'hui ! 🎉":'Dans '+o.d+' j · '+fmtBday(o.p.anniversaire)}</div></div><div class="it-act"><button class="ib" onclick="msgSheet('${o.k==='c'?'contact':'equipe'}','${o.p.id}')">💬</button></div></div>`).join('')}</div>`;
   const quiet=S.equipe.filter(e=>e.statut!=='Inactive'&&!nextRel(e.id)).map(e=>({e,l:lastDone(e.id)})).filter(o=>!o.l||daysSince(o.l)>=21);
   if(quiet.length)h+=`<div class="card"><h2>🤝 Équipe à recontacter</h2>${quiet.map(o=>`<div class="item"><div class="it-main" onclick="showEquipe('${o.e.id}')"><div class="it-t">${esc(personName(o.e))}</div><div class="it-s">${o.l?'Dernier contact il y a '+daysSince(o.l)+' j':'Aucun contact noté'}</div></div><div class="it-act"><button class="ib" onclick="editRelance(null,{cible:'equipe',refId:'${o.e.id}',motif:'Point équipe',canal:'Appel'})" aria-label="Programmer">🔔</button></div></div>`).join('')}</div>`;
-  if(!S.contacts.length&&!S.equipe.length)h+=`<div class="card"><h2>Bienvenue dans ton carnet ! 🍰</h2><p style="font-size:14px;line-height:1.55">1. Touche ⚙️ pour indiquer ton prénom.<br>2. Ajoute tes clientes et hôtesses avec le bouton <b>+</b>.<br>3. Ajoute tes équipières dans l'onglet <b>Équipe</b>.<br>4. Programme tes relances et tes ateliers : tout ce qui est à faire s'affichera ici chaque jour.</p></div>`;
+  if(!S.contacts.length&&!S.equipe.length)h+=`<div class="card"><h2>Bienvenue dans ton carnet ! 🍰</h2><p style="font-size:14px;line-height:1.55">1. Touche la roue en haut à droite pour indiquer ton prénom.<br>2. Ajoute tes clientes et hôtesses avec le bouton <b>+</b>.<br>3. Ajoute tes équipières dans l'onglet <b>Équipe</b>.<br>4. Programme tes relances et tes ateliers : tout ce qui est à faire s'affichera ici chaque jour.</p></div>`;
   return h;
 }
 function vRelances(){
